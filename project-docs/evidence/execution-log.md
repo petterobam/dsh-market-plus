@@ -28,3 +28,17 @@
 - 市场插件 ID：`market-plus`；状态：`published`；版本：`0.1.0`；通道：`stable`；平台：darwin / win32 / linux；最低 Desktop：`2.0.79`。
 - OSS：https://aigc-oss.huacemedia.com/upload/wind-chat/plugins/dsh-market-plus/0.1.0.zip
 - 重新下载 OSS ZIP 后 SHA-256 与发布记录一致，ZIP 完整性检查通过。
+
+## 2026-11-27 分类与安装探测修正
+
+- 根因：`dsh-market-plus` 没有 `dsh.wind.skillGroup`，Desktop 的 Wind 插件发现逻辑只识别带 skillGroup 的包，因此 Profile 已安装但更新目录仍把在线行当作未安装，界面显示「安装」。
+- 修复：Desktop 将 `dsh-market-plus` 识别为内置 `tool` 插件；本地发现不依赖 skillGroup。
+- 新分类：插件页增加「官方工具」，市场 item id 改为 `tool.dsh-market-plus`，不再出现在「官方业务」。
+- 去除左侧入口：插件源码不再声明 sidebar 支持；Desktop 启动时同步修正 `.dsh-market/state.json`，关闭设置页与侧栏入口，仅保留插件页 tab。
+- 验证：Desktop typecheck 通过；profile、wind scenario、client business、plugin updates 关联测试 124 项通过；插件 sidebar-entry / primitives-guard 29 项通过。
+
+- 追加：市场 installed/updates 数据源新增 `readThirdPartyInstalled`，只保留社区插件与市场自身识别行；声明 `dsh.wind` 的官方业务/知识库/工具插件及 IM/Cron 内置包不再出现在第三方市场的管理列表。
+- 验证：插件 typecheck 通过；profile/updates 314 项测试通过。
+
+- 实测当前 `~/.windchat/profiles/desktop`：`discoverInstalledWindPlugins` 已返回 `dsh-market-plus@0.1.1`，`pluginKind=tool`、`enabled=true`，不再被当成未安装的在线行。
+- 实测 `readThirdPartyInstalled` 对该 Profile 仅保留 `dsh-market-plus` 与社区插件 `@michengai/dsh-skills-manager`；官方业务、知识库、IM、Cron、工具插件均被排除。

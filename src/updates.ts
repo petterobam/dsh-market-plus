@@ -19,7 +19,7 @@ import { activeRegion, githubRoutesFor, rememberGithubRoute, throughProxy, type 
 import type { GitToNpmMigration, NpmRenameMigration } from './source-migration.ts'
 import { isNumericReleaseAgeWindow, readMinimumReleaseAgeMs } from './install.ts'
 import { isStableReleaseVersion, selectMatureUpdate, versionMaturity, type MatureUpdateSelection, type NpmPackument } from './release-candidates.ts'
-import { hasDshManifest, profileDir, readGitResolutionCommit, readInstalled, readInstalledVersion, readLockCommits, readProfileBundles } from './profile.ts'
+import { hasDshManifest, profileDir, readGitResolutionCommit, readInstalledVersion, readLockCommits, readProfileBundles, readThirdPartyInstalled } from './profile.ts'
 import { userPatchPackageReferences } from './patch.ts'
 import { activeReleaseBlockers, headlineBlocker } from './release-blockers.ts'
 import { catalogRepoKey, gitCommitOfTarget, gitRefOfTarget, gitUploadPackUrl, hasSemverSelector, hostedRepoKey, githubCommitOfTarget, githubRefOfTarget, isGenerationLink, isGitHostedSpec, lookupRepoFromUrl, parseGitHubRemote, repoOfTarget } from './sources.ts'
@@ -915,7 +915,7 @@ export async function checkUpdates(
   options: { holdYoungReleases?: boolean; releaseSources?: ReadonlyMap<string, CatalogReleaseSource> } = {},
 ): Promise<Record<string, UpdateStatus>> {
   const activeProfileDir = profileDir(profile, explicitDir)
-  const installed = readInstalled(profile, activeProfileDir)
+  const installed = readThirdPartyInstalled(profile, activeProfileDir, { includeSelf: false })
   const lockCommits = readLockCommits(profile, activeProfileDir)
   const installedIdentity = JSON.stringify(Object.entries(installed).sort(([a], [b]) => a.localeCompare(b))
     .map(([name, spec]) => [name, spec, readInstalledVersion(profile, name, activeProfileDir), readGitResolutionCommit(profile, spec, activeProfileDir)]))

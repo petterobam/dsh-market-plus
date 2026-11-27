@@ -360,11 +360,10 @@ function mountMarket(ctx: MarketClientContext): void {
     hasOtherSeat: () => entries.settingsSupported() || entries.pluginsTabSupported(),
   })
   void sidebar.load()
-  ctx.slots.inject('sidebar.panellist', () => { sidebar?.markSupported(); entries.reapply() })
-  // The slot injections above either fire synchronously (the host declares the
-  // slot) or never; this re-answers once the setup pass is over so a host with
-  // no settings page shows the row without waiting for the server round trip.
-  setTimeout(() => { sidebar?.refresh() }, 0)
+  // Wind Buddy keeps this market inside the Plugins page. Do not mark the
+  // sidebar seat supported, so neither a saved upstream choice nor an older
+  // host default can paint a second 「三方插件市场」 row in the left rail.
+  ctx.slots.inject('sidebar.panellist', () => { entries.reapply() })
   ;(ctx as unknown as { inject(services: string[], callback: (scoped: { layout: LayoutService }) => void): void })
     .inject(['layout'], (scoped) => { layout = scoped.layout })
 

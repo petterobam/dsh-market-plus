@@ -108,3 +108,19 @@
 - 市场发布记录（版本、SHA-256、OSS URL、平台、通道）。
 - 本地启动验收记录和截图。
 - 本规划、执行记录、README/同步说明。
+
+## 8. 追加调整：官方工具分类（2026-11-27）
+
+- 三方插件市场从「官方业务」列表中移除，改为 `tool` 类型的内置官方工具。
+- 插件页分类扩为：`官方业务`、`官方工具`、`知识库`、`三方插件市场`。
+- `dsh-market-plus` 使用 `tool.dsh-market-plus` 的 Plugins item 身份，不再使用 `business.dsh-market-plus`。
+- Desktop 对已安装的 `dsh-market-plus` 做无 `skillGroup` 识别，修复“已经安装却仍显示安装”的问题。
+- Desktop 在每次启动时把 `.dsh-market/state.json` 的入口状态收敛为 `settingsSection: false`、`pluginsTab: true`、`sidebarEntry: false`。
+- 插件源码同步声明 `dsh.wind.pluginType=tool` 和 `pluginLabel=三方插件市场`；该源码改动尚未重新打包发布，当前已发布 `0.1.1` 仍由 Desktop 的包名特判兼容。
+- 官方工具不提供业务项目左侧 rail，也不展示业务启停开关。
+
+## 9. 追加调整：第三方市场只管理社区插件
+
+- `dsh-market-plus` 的已安装列表和更新检查排除有风 Buddy 自有插件。
+- 排除依据：包声明 `dsh.wind` 元数据，或属于内置依赖 `dsh-plugin-im`、`dsh-plugin-cron`、`dsh-market-plus` 自身。
+- 市场自身仍保留在底层 installed 数据中用于自识别；对外更新检查不把自身或其他官方插件列为第三方更新。

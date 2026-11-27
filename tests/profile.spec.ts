@@ -11,7 +11,7 @@ import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { resolveDshHome } from '../src/home-paths.ts'
 import {
   addProfileBundle, bundleExpressionRowIds, bundleOptOutRowIds, bundlePatchInsertedIds, bundlesDroppedFromProfile, readProfileManifestSnapshot, bundlePatchTargets, conflictingEntryIds, declaredBundlePatchFiles, dropFromManifest, dropReleaseAgeExcludes, entryArtifactExists, generationManagedNames, hasDshManifest, hasLoadableEntry, holdsNativeAddon, isDshProfileName, mergeDuplicateReleaseAgeExcludes, parsePatchRows, pluginSubdirs, profileDir, shippedInsertedRowIds,
-  readDependencyOwners, readGitResolutionCommit, readInstalled, readInstalledManifest, readInstalledRepoEvidence, readInstalledRepoIdentities, readInstalledVersion, readLockCommits,
+  readDependencyOwners, readGitResolutionCommit, readInstalled, readInstalledManifest, readInstalledRepoEvidence, readInstalledRepoIdentities, readInstalledVersion, readLockCommits, readThirdPartyInstalled,
   removeProfileBundle,
 } from '../src/profile.ts'
 
@@ -97,6 +97,38 @@ describe('readInstalled', () => {
       'dsh-loop': '^1.0.0',
       '@deepseek-ai/dsh-security-audit': 'github:omdsh-dev/dsh-security-audit',
       dshmarket: '^1.2.3',
+    })
+  })
+})
+
+describe('readThirdPartyInstalled', () => {
+  it('keeps community plugins and the market itself, while hiding Wind Buddy official/built-in plugins', () => {
+    const dir = writeProfile({ dependencies: {
+      'dsh-loop': '^1.0.0',
+      'dsh-plugin-screenwriting': '1.0.0',
+      'dsh-plugin-knowledge-pose-reference': '1.0.0',
+      'dsh-plugin-im': '4.13.0',
+      'dsh-market-plus': 'https://example.test/dsh-market-plus.tgz',
+      'community-with-wind': '^1.0.0',
+    } })
+    const writeManifest = (name: string, manifest: Record<string, unknown>): void => {
+      const packageDir = join(dir, 'node_modules', ...name.split('/'))
+      mkdirSync(packageDir, { recursive: true })
+      writeFileSync(join(packageDir, 'package.json'), JSON.stringify(manifest))
+    }
+    writeManifest('dsh-loop', { name: 'dsh-loop' })
+    writeManifest('dsh-plugin-screenwriting', { name: 'dsh-plugin-screenwriting', dsh: { wind: { pluginType: 'business' } } })
+    writeManifest('dsh-plugin-knowledge-pose-reference', { name: 'dsh-plugin-knowledge-pose-reference', dsh: { wind: { pluginType: 'knowledge' } } })
+    writeManifest('dsh-plugin-im', { name: 'dsh-plugin-im' })
+    writeManifest('dsh-market-plus', { name: 'dsh-market-plus', dsh: { wind: { pluginType: 'tool' } } })
+    writeManifest('community-with-wind', { name: 'community-with-wind', dsh: { wind: { pluginType: 'business' } } })
+
+    expect(readThirdPartyInstalled('web')).toEqual({
+      'dsh-loop': '^1.0.0',
+      'dsh-market-plus': 'https://example.test/dsh-market-plus.tgz',
+    })
+    expect(readThirdPartyInstalled('web', undefined, { includeSelf: false })).toEqual({
+      'dsh-loop': '^1.0.0',
     })
   })
 })

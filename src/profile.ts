@@ -71,6 +71,41 @@ export function readInstalled(profile: string, explicitDir?: string): Record<str
   }
 }
 
+/** Packages owned by 有风 Buddy rather than the third-party plugin market. */
+export const WIND_BUDDY_MANAGED_PACKAGES = new Set([
+  'dsh-plugin-im',
+  'dsh-plugin-cron',
+  'dsh-market-plus',
+])
+
+function hasWindBuddyManifest(manifest: unknown): boolean {
+  if (manifest === null || typeof manifest !== 'object' || Array.isArray(manifest)) return false
+  const dsh = (manifest as { dsh?: unknown }).dsh
+  if (dsh === null || typeof dsh !== 'object' || Array.isArray(dsh)) return false
+  const wind = (dsh as { wind?: unknown }).wind
+  return wind !== null && typeof wind === 'object' && !Array.isArray(wind)
+}
+
+/** Installed community plugins, excluding 有风 Buddy's own built-in/official plugins. */
+export function readThirdPartyInstalled(
+  profile: string,
+  explicitDir?: string,
+  options: { readonly includeSelf?: boolean } = {},
+): Record<string, string> {
+  const installed = readInstalled(profile, explicitDir)
+  const visible: Record<string, string> = {}
+  for (const [name, spec] of Object.entries(installed)) {
+    if (name === 'dsh-market-plus' && options.includeSelf !== false) {
+      visible[name] = spec
+      continue
+    }
+    if (WIND_BUDDY_MANAGED_PACKAGES.has(name)) continue
+    if (hasWindBuddyManifest(readInstalledManifest(profile, name, explicitDir))) continue
+    visible[name] = spec
+  }
+  return visible
+}
+
 /**
  * Packages this profile's desktop host manages as generations (#874).
  *
