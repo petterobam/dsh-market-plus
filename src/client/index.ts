@@ -73,7 +73,7 @@ interface SettingsScopeHost {
  * installs and the one its own `package.json` declares — which is not the
  * same string as the locale namespace (`dsh-market`) this file uses for copy.
  */
-const MARKET_PACKAGE_NAME = 'dshmarket'
+const MARKET_PACKAGE_NAME = 'dsh-market-plus'
 
 /**
  * The detail-page subject as this file reads it: `pkg` is present on bundle
@@ -121,7 +121,7 @@ interface MarketClientContext {
   theme: ThemeService
 }
 
-export const name = 'dsh-market'
+export const name = 'dsh-market-plus'
 // 'theme' is safe to require: ui-layout (mandatory in every web composition)
 // already hard-depends on it. This cordis's object-form inject means
 // intercept config, NOT {required,optional} — do not use it here.
@@ -160,7 +160,7 @@ export function apply(ctx: MarketClientContext): void {
   } catch (error) {
     console.error(
       '[dsh-market] mounting failed, so the market is missing for this session. '
-      + 'The rest of the app is unaffected. Report at https://github.com/dsh-market/dsh-market/issues '
+      + 'The rest of the app is unaffected. Report at https://github.com/petterobam/dsh-market-plus/issues '
       + 'with this line and the stack below:',
       error,
     )
@@ -295,7 +295,7 @@ function mountMarket(ctx: MarketClientContext): void {
   const pluginsTabGate = createSectionGate(() => {
     const off = ctx.slots.register({
       name: 'plugins.tab',
-      id: NS,
+      id: MARKET_PACKAGE_NAME,
       order: -1,
       label: () => t('nav'),
       locale: NS,
@@ -494,7 +494,7 @@ function mountMarket(ctx: MarketClientContext): void {
   }
   pluginsTabCtx.slots.inject('settings.plugins.tab', () => pluginsTabCtx.slots.register({
     name: 'settings.plugins.tab',
-    id: NS,
+    id: MARKET_PACKAGE_NAME,
     order: 60,
     label: () => t('nav'),
     locale: NS,

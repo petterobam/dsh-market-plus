@@ -1,0 +1,110 @@
+# dsh-market-plus 三方插件市场：规划与验收
+
+- 状态：执行中
+- 创建日期：2026-11-27
+- 上游：`git@github.com:dsh-market/dsh-market.git`（基线 `v1.82.0` / `18004a1`）
+- Fork：`git@github.com:petterobam/dsh-market-plus.git`
+- 本地位置：`/Users/oyjie/.openclaw/workspace/codes/windchat-buddy-plugins/dsh-market-plus`
+- 插件包名：`dsh-market-plus`
+- 产品名称：`三方插件市场`
+- 目标宿主：有风 Buddy `2.0.79` 及其后续版本
+
+## 1. 目标
+
+1. 保留 `dsh-market` 的目录源、搜索、安装、更新、恢复、设置和原厂面板内容。
+2. 将插件作为独立仓库维护，不把业务源码直接并入 `windchat-buddy` 或 `deepseek-harness`。
+3. 在「插件」页面提供「三方插件市场」tab，位置在「知识库」右侧。
+4. 不再把市场作为左侧「插件市场」菜单的默认入口；设置页入口和左侧入口仅在用户显式开启时保留（如宿主能力允许）。
+5. 发布到有风 Buddy 插件市场，并记录版本、校验值、OSS URL 和市场返回状态。
+6. 让有风 Buddy 默认装载 `dsh-market-plus`，卸载旧官方 `dshmarket` 的默认入口。
+7. 完成本地打包与启动验收，保留截图、日志、测试和回滚证据。
+
+## 2. 非目标
+
+- 本阶段不改造市场的数据源、卡片信息架构、搜索算法或安装链路。
+- 不复制或重建 `dsh-market` 上游历史；fork 保留 upstream 关系和 MIT 许可。
+- 不修改 `deepseek-harness/` 上游子模块源码；宿主适配通过 Desktop 自有补丁和插件 slot 完成。
+- 不把永久 Access Key、OSS Secret 或本地签名材料写入仓库、文档、日志或提交。
+
+## 3. 关键现状与约束
+
+- 有风 Buddy 当前固定内核为 `0.2.0-rc.2`。
+- Desktop 通过 `.yarn/patches/@deepseek-ai-dsh-client-ui-plugin-manager-file-ac51f33329.patch` 定制了「官方业务 / 知识库」分类 tab，但当前没有声明 `plugins.tab` slot。
+- `dsh-market v1.82.0` 已具备 `plugins.tab` 客户端注册逻辑；宿主声明该 slot 后，市场可以成为「插件」页 tab。
+- 官方 `dshmarket` 当前由 Desktop 作为唯一市场 provider 默认选择，另有严格的 provider 身份和单市场约束。
+- 新插件必须与旧 `dshmarket` 互斥，避免两条 `dsh-market` 路由、设置 namespace 和 Loader row 冲突。
+- 插件发布包必须只含普通文件，不包含目录 entry、符号链接、源码测试、`node_modules` 或本地凭据。
+
+## 4. 实施阶段
+
+### 阶段 A：Fork 与身份改造
+
+- [x] GitHub fork 为 `petterobam/dsh-market-plus`，保留 `upstream` remote。
+- [x] 包名、Loader row id、Client bundle id、市场 package identity 改为 `dsh-market-plus`。
+- [x] 将插件 tab 标签改为「三方插件市场」；英文使用 `Third-party Market`。
+- [x] 保留 `/dsh-market/*` 路由、`.dsh-market/` 状态目录和原厂数据源，降低迁移与回归风险。
+- [x] 增加 fork 说明、许可和发布流程；上游同步方式见 `README.md` 的 fork 说明。
+
+### 阶段 B：宿主 tab 适配
+
+- [x] 在 Desktop 的 ui-plugin-manager 补丁中声明 `plugins.tab` list slot。
+- [x] 在「官方业务 / 知识库」旁增加「三方插件市场」tab。
+- [x] 仅在 `dsh-market-plus` 注册后渲染其内容；插件缺失时保持宿主页面可用，不空白、不崩溃。
+- [ ] 默认隐藏 `dsh-market-plus` 的设置页入口和左侧入口，防止再次出现并排菜单。
+- [x] 增加 patch 级测试或静态断言，防止后续上游同步丢失 slot。
+
+### 阶段 C：构建与质量门禁
+
+- [x] `npm run typecheck`、`npm run build` 通过；`npm test` 4347 passed / 3 skipped。`npm run check` 的上游 web e2e 依赖独立浏览器环境，另行执行。
+- [x] 验证 client bundle 的 `window.__ModuleLoader__.load({ id: "dsh-market-plus" ... })`。
+- [x] 生成发布 ZIP，校验根 `package.json`、版本、161 个普通文件、无目录 entry、无 symlink，SHA-256 为 `ef69286382925b20ad7c669bee43a99e3dbb50d159181668c00bcf54bbfba3e3`。
+- [x] 在干净 Profile 中安装发布 ZIP 并执行 Host Loader smoke，Loader state=2。
+- [ ] 在真实 Desktop 页面验证 tab 位置、市场内容、安装/更新入口和关闭/重启行为（待 Desktop 默认依赖接入后执行）。
+
+### 阶段 D：市场发布
+
+- [x] 读取 `GET /api/me`，确认 `is_superuser: true`。
+- [x] 查询确认无记录，创建 `market-plus` 草稿。
+- [x] 上传 `0.1.0` stable release，平台为 `darwin`、`win32`、`linux`，最低 Desktop 版本为 `2.0.79`。
+- [x] 发布后重新读取公开目录与 OSS 文件，版本、校验值、平台、通道和 URL 均一致。
+- [x] 保存发布证据到执行记录，不记录任何凭据。
+
+### 阶段 E：windchat-buddy 默认依赖与本地验收
+
+- [ ] 替换 Desktop 唯一市场 provider 身份为 `dsh-market-plus`。
+- [ ] 移除/迁移旧 `dshmarket` 的默认 profile bundle 和依赖声明。
+- [ ] 保证新 Profile 首次启动即装载 `dsh-market-plus`。
+- [ ] 完成 `typecheck`、目标测试、Desktop build/package 与本地启动。
+- [ ] 验收「插件」页三个 tab 的顺序和布局；「三方插件市场」位于「知识库」右侧。
+- [ ] 验收原厂市场内容、搜索、已安装列表、设置、更新提示和无控制台致命错误。
+- [ ] 记录安装前后的 Profile、版本和截图。
+
+## 5. 验收标准
+
+1. 左侧不再默认出现「插件市场」入口。
+2. 「插件」页存在「官方业务」「知识库」「三方插件市场」三个 tab；最后一项在知识库右侧。
+3. 点击「三方插件市场」后显示原厂 `dsh-market` 面板，数据和安装能力保持可用。
+4. App 启动不因 Host apply、Client bundle 或 slot 注册失败而崩溃。
+5. 干净 Profile、首次启动、重启后均保持 tab 可见。
+6. 已发布包可从 OSS 下载并通过 SHA-256 校验。
+7. 旧插件被卸载或降级路径有文档和可恢复方式。
+8. 所有变更可追溯到独立插件提交、Desktop 提交、发布记录和本地验收记录。
+
+## 6. 风险与回滚
+
+| 风险 | 处理 |
+| --- | --- |
+| `plugins.tab` 回移补丁与上游源码不一致 | 补丁只改编译产物并加静态断言；保留原始 patch 备份和上游 diff |
+| 新旧市场同时加载导致路由冲突 | Desktop 只选择一个 provider；Profile 迁移时移除旧 `dshmarket` row 和依赖 |
+| 市场 tab 为空或宿主白屏 | 插件缺失时显示安全空态；Client bundle 错误边界保持；先验证 slot 生命周期 |
+| 状态目录沿用 `.dsh-market` 导致旧状态影响入口 | 首次迁移时清理入口可见性状态或强制新默认；保留用户收藏/安装数据 |
+| 发布包安装失败 | 使用 Buddy pnpm 干净 Profile 门禁；失败则撤回版本指针并发布补丁版本 |
+| 本地打包失败 | 保留插件本地 tar/tgz 和构建产物；Desktop 改动单独提交，可回退到官方 `dshmarket` |
+
+## 7. 交付物
+
+- 独立 `dsh-market-plus` 仓库及 release。
+- Desktop 插件页 slot 补丁与默认依赖集成。
+- 市场发布记录（版本、SHA-256、OSS URL、平台、通道）。
+- 本地启动验收记录和截图。
+- 本规划、执行记录、README/同步说明。

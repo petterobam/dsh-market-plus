@@ -2,7 +2,11 @@
   <img src="assets/logo.svg" width="96" alt="dsh-market logo">
 </p>
 
-# dsh-market
+# dsh-market-plus
+
+> 有风 Buddy 定制 fork：保留 `dsh-market` 的数据源与面板能力，默认以「插件」页中的「三方插件市场」tab 呈现。
+> 上游：https://github.com/dsh-market/dsh-market · Fork：https://github.com/petterobam/dsh-market-plus
+
 
 English | [中文](README.zh.md)
 

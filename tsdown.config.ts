@@ -9,7 +9,7 @@
  * factory execution (the loader removes plugin-owned tags on unload).
  *
  * scripts/preflight.mjs asserts the emitted client/client.js starts with the
- * exact `window.__ModuleLoader__.load({ id: "dshmarket"` prefix.
+ * exact `window.__ModuleLoader__.load({ id: "dsh-market-plus"` prefix.
  */
 import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
@@ -17,7 +17,7 @@ import { basename, dirname, relative, resolve as resolvePath } from 'node:path'
 import { defineConfig } from 'tsdown'
 import { transform } from 'lightningcss'
 
-const id = 'dshmarket'
+const id = 'dsh-market-plus'
 
 /**
  * Externals resolved from the loader module table at runtime. Only the

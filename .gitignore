@@ -21,3 +21,4 @@ data/registry-snapshot.json
 # The plugin market index dshmarket.com mirrors (generated upstream at
 # awesome-dsh-plugin.com/index.json), fetched by the site build.
 data/market-index.json
+dist/

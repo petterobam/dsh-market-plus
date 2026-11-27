@@ -728,7 +728,8 @@ export interface ListQuery {
  * standing in it."
  */
 export function isMarketItself(plugin: Pick<RegistryPlugin, 'name' | 'npm'>): boolean {
-  return plugin.name === 'dsh-market' || plugin.npm === 'dshmarket'
+  return plugin.name === 'dsh-market-plus' || plugin.npm === 'dsh-market-plus'
+    || plugin.name === 'dsh-market' || plugin.npm === 'dshmarket'
 }
 
 /**

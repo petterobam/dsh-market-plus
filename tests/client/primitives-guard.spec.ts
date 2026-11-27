@@ -127,7 +127,7 @@ it('adds the market as a tab on the Plugins page when the host declares one', ()
   const tab = host.registrations.find(entry => entry.name === 'plugins.tab')!
   // Placed before the host's Discover (which registers with no order, i.e. 0),
   // so the market sits next to 已安装.
-  expect(tab.id).toBe('dsh-market')
+  expect(tab.id).toBe('dsh-market-plus')
   expect(tab.order).toBeLessThan(0)
 })
 

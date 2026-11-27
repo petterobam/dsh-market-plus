@@ -1,7 +1,7 @@
 {
-  "name": "dshmarket",
-  "description": "Visual plugin market inside DeepSeek Harness — browse, search, and one-click install community plugins. · DSH 可视化插件市场：逛一逛，点一下，装好。",
-  "version": "1.82.0",
+  "name": "dsh-market-plus",
+  "description": "有风 Buddy 三方插件市场 — 基于 dsh-market 的可视化插件市场，支持浏览、搜索和一键安装社区插件。",
+  "version": "0.1.0",
   "icon": "assets/logo.svg",
   "type": "module",
   "main": "lib/index.js",
@@ -9,9 +9,9 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dsh-market/dsh-market.git"
+    "url": "git+https://github.com/petterobam/dsh-market-plus.git"
   },
-  "homepage": "https://dshmarket.com",
+  "homepage": "https://github.com/petterobam/dsh-market-plus",
   "keywords": [
     "deepseek",
     "harness",
@@ -19,7 +19,9 @@
     "dsh-plugin",
     "marketplace",
     "market",
-    "plugin-manager"
+    "plugin-manager",
+    "wind-buddy",
+    "dsh-market-plus"
   ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.client.json --noEmit && tsc -p tsconfig.tests.json --noEmit",
@@ -34,7 +36,10 @@
     "snapshot": "mkdir -p data && curl -sf https://awesome-dsh-plugin.com/plugins.json -o data/registry-snapshot.json && curl -sf https://awesome-dsh-plugin.com/readmes.json -o data/readmes-snapshot.json",
     "check:web-auth-capture": "node scripts/check-web-auth-capture.mjs",
     "test:web": "node scripts/check-web-auth-capture.mjs && vitest run --config vitest.web.config.ts",
-    "build:site": "node scripts/build-site.mjs"
+    "build:site": "node scripts/build-site.mjs",
+    "package:oss": "npm run build && node ../scripts/publish-plugin-oss.mjs --plugin . --skip-build",
+    "publish:oss": "npm run build && node ../scripts/publish-plugin-oss.mjs --plugin . --skip-build --upload",
+    "verify:clean-profile": "node scripts/verify-clean-profile.mjs"
   },
   "dependencies": {
     "js-yaml": "^4.3.2",
@@ -56,6 +61,10 @@
         "@deepseek-ai/dsh-client-ui-theme"
       ],
       "platform": "web"
+    },
+    "wind": {
+      "pluginId": "market-plus",
+      "pluginType": "business"
     }
   },
   "exports": {
@@ -74,12 +83,14 @@
   },
   "files": [
     "assets/logo.svg",
-    "locale",
-    "lib",
-    "client",
+    "locale/**",
+    "lib/**",
+    "client/**",
     "UPDATE-API-V1.md",
     "cordis.patch.yml",
-    "LICENSE"
+    "LICENSE",
+    "GUIDE.md",
+    "README.md"
   ],
   "devDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",

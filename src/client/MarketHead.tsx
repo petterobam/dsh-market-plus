@@ -110,7 +110,7 @@ export function MarketHead({ c }: { c: MarketHeadCtx }) {
   // host can swap it in place: offer that instead of a restart (or on a
   // Desktop that cannot restart, instead of nothing).
   const marketWaiting = [...restartNames, ...updatedNames, ...Object.keys(activations).filter(name => activations[name]?.state === 'restart')]
-    .some(name => name === 'dshmarket' || name === 'dsh-market')
+    .some(name => name === 'dsh-market-plus' || name === 'dshmarket' || name === 'dsh-market')
   const applyInPlace = hostCaps.selfReload && marketWaiting && !staleServer && reloadingSelf !== 'failed'
   // Four everyday tabs in the row; the rarely used ones (Hidden, Advanced)
   // and the rarely used actions sit behind ···.
@@ -140,7 +140,7 @@ export function MarketHead({ c }: { c: MarketHeadCtx }) {
           {/* A quiet pointer back to the project — most visitors reach the
               market through a client that embeds it, with no other way to
               find the repo it came from. */}
-          <a className={css.repoLink} href="https://github.com/dsh-market/dsh-market" target="_blank" rel="noreferrer" title="dsh-market · GitHub">dsh-market</a>
+          <a className={css.repoLink} href="https://github.com/petterobam/dsh-market-plus" target="_blank" rel="noreferrer" title="dsh-market-plus · GitHub">dsh-market</a>
           {version !== null && (
             <span className={css.marketVersionGroup}>
               <span className={css.version} title={t('versionHint')}>v{version}</span>
