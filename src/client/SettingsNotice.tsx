@@ -19,8 +19,8 @@ import type { EntryVisibility } from './entry-visibility.ts'
 import type { HostNavigation, HostNavigationStore } from './host-navigation.ts'
 import type { Translate } from './market-data.ts'
 
-/** The id the market registers its Plugins page tab under. */
-export const MARKET_TAB_ID = 'dsh-market'
+/** The ids a Plugins page tab can carry: the generic registration and Wind Buddy's static slot. */
+export const MARKET_TAB_IDS = ['dsh-market-plus', 'third-party-market', 'dsh-market'] as const
 
 const CLOSE_LABEL = /^(关闭|关闭对话框|Close|Close dialog|閉じる)$/i
 
@@ -41,10 +41,11 @@ async function until<T>(probe: () => T | null | undefined | false, timeoutMs: nu
 
 /** The market's tab in the Plugins page's tab row, once it is in the page. */
 export function findMarketTab(doc: Document): HTMLElement | null {
-  const tabs = doc.querySelectorAll<HTMLElement>(`[role="tab"][id$="-${MARKET_TAB_ID}"]`)
-  for (const tab of Array.from(tabs)) {
+  const tabs = Array.from(doc.querySelectorAll<HTMLElement>('[role="tab"]'))
+  for (const tab of tabs) {
     // Not one inside a dialog: Settings can hold tabs of its own.
-    if (tab.closest('[role="dialog"]') === null) return tab
+    if (tab.closest('[role="dialog"]') !== null) continue
+    if (MARKET_TAB_IDS.some(id => tab.id.endsWith(`-${id}`))) return tab
   }
   return null
 }

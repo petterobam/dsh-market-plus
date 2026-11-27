@@ -157,7 +157,7 @@ export interface Candidate {
  * something sensible from popular plugins, and an empty list helps no one.
  */
 export function recall(registry: Registry, terms: string[], limit = CANDIDATE_LIMIT, exclude: ReadonlySet<string> = new Set()): { candidates: Candidate[]; matched: number } {
-  const usable = registry.plugins.filter(plugin => plugin.deprecated !== true && plugin.npm !== 'dshmarket' && plugin.name !== 'dsh-market' && !exclude.has(plugin.name))
+  const usable = registry.plugins.filter(plugin => plugin.deprecated !== true && plugin.npm !== 'dsh-market-plus' && plugin.npm !== 'dshmarket' && plugin.name !== 'dsh-market' && !exclude.has(plugin.name))
   const rarity = termRarity(usable, terms)
   const scored = usable
     .map(plugin => ({ plugin, score: terms.length === 0 ? 0 : scoreFor(plugin, terms, registry.categories, rarity) }))
@@ -418,7 +418,7 @@ export const RECOMMEND_CANDIDATES = 40
 /** How many plugins a recommendation shows. */
 export const RECOMMEND_MAX = 10
 
-const isMarket = (plugin: RegistryPlugin): boolean => plugin.npm === 'dshmarket' || plugin.name === 'dsh-market'
+const isMarket = (plugin: RegistryPlugin): boolean => plugin.npm === 'dsh-market-plus' || plugin.npm === 'dshmarket' || plugin.name === 'dsh-market'
 
 /**
  * The catalog entries the user already has: installed (by package name) or

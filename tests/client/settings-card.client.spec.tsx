@@ -177,7 +177,7 @@ describe('SettingsCard', () => {
     fireEvent.click(screen.getByRole('button', { name: t('restoreContinue') }))
     await waitFor(() => {
       expect(calls.find(call => call.path.endsWith('/dsh-market/update'))?.body)
-        .toEqual({ name: 'dshmarket', restore: true })
+        .toEqual({ name: 'dsh-market-plus', restore: true })
     })
   })
 
@@ -795,7 +795,7 @@ describe('SettingsCard — market release waiting status (#1254)', () => {
     fireEvent.click(screen.getByRole('button', { name: en.setSelfUpdate }))
     await waitFor(() => {
       expect(calls.find(call => call.path === '/dsh-market/update')?.body)
-        .toEqual({ name: 'dshmarket', eligibleVersion: '1.73.21' })
+        .toEqual({ name: 'dsh-market-plus', eligibleVersion: '1.73.21' })
     })
   })
 })

@@ -5851,8 +5851,12 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 		* line is showing, so the line appearing when the host's slot or the saved
 		* answer arrives late never remounts (and so never resets) the market.
 		*/
-		/** The id the market registers its Plugins page tab under. */
-		const MARKET_TAB_ID = "dsh-market";
+		/** The ids a Plugins page tab can carry: the generic registration and Wind Buddy's static slot. */
+		const MARKET_TAB_IDS = [
+			"dsh-market-plus",
+			"third-party-market",
+			"dsh-market"
+		];
 		const CLOSE_LABEL = /^(关闭|关闭对话框|Close|Close dialog|閉じる)$/i;
 		function wait$3(ms) {
 			return new Promise((resolve) => {
@@ -5871,8 +5875,11 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 		}
 		/** The market's tab in the Plugins page's tab row, once it is in the page. */
 		function findMarketTab(doc) {
-			const tabs = doc.querySelectorAll(`[role="tab"][id$="-${MARKET_TAB_ID}"]`);
-			for (const tab of Array.from(tabs)) if (tab.closest("[role=\"dialog\"]") === null) return tab;
+			const tabs = Array.from(doc.querySelectorAll("[role=\"tab\"]"));
+			for (const tab of tabs) {
+				if (tab.closest("[role=\"dialog\"]") !== null) continue;
+				if (MARKET_TAB_IDS.some((id) => tab.id.endsWith(`-${id}`))) return tab;
+			}
 			return null;
 		}
 		/** Close the dialog that holds `from`. Resolves true once it is gone. */
@@ -15155,7 +15162,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 					return next;
 				});
 			}, []);
-			const selfName = installed["dshmarket"] !== void 0 ? "dshmarket" : "dsh-market";
+			const selfName = installed["dsh-market-plus"] !== void 0 ? "dsh-market-plus" : installed["dshmarket"] !== void 0 ? "dshmarket" : "dsh-market";
 			const updatableNames = Object.keys(installed).filter((name) => name !== selfName && !effectiveDisabledSet.has(name) && isPluginUpdatable(name, String(installed[name]), updates[name], updatedNames));
 			const batchUpdatableNames = updatableNames.filter((name) => updates[name]?.restoreRequired !== true);
 			const ignoredUpdateSet = (0, react.useMemo)(() => new Set(ignoredUpdateNames), [ignoredUpdateNames]);
@@ -17759,7 +17766,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 			*/
 			const pendingRefreshNames = (0, react.useMemo)(() => [.../* @__PURE__ */ new Set([...hotNames, ...refreshNames])], [hotNames, refreshNames]);
 			/** Installed plugins the market itself cannot group (#60). */
-			const groupableNames = Object.keys(installed).filter((name) => name !== "dsh-market" && name !== "dshmarket" && !dependencyOnlyNames.has(name));
+			const groupableNames = Object.keys(installed).filter((name) => name !== "dsh-market-plus" && name !== "dsh-market" && name !== "dshmarket" && !dependencyOnlyNames.has(name));
 			/** Names already inside some group; everything else shows under "ungrouped". */
 			const groupedNames = (0, react.useMemo)(() => new Set(Object.values(groups).flat()), [groups]);
 			const ungroupedNames = groupableNames.filter((name) => !groupedNames.has(name));
@@ -17837,7 +17844,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 			const heldMarketVersion = marketUpdateStatus?.heldUpdate;
 			const showMarketWait = typeof heldMarketVersion?.latest === "string" && heldMarketVersion.latest !== "" && heldMarketVersion.latest !== eligibleMarketVersion && !updatedNames.includes(selfName) && !quietUpdateSet.has(selfName);
 			const marketOffer = (() => {
-				const self = installed["dshmarket"] !== void 0 ? "dshmarket" : "dsh-market";
+				const self = installed["dsh-market-plus"] !== void 0 ? "dsh-market-plus" : installed["dshmarket"] !== void 0 ? "dshmarket" : "dsh-market";
 				const status = updates[self];
 				if (!status || !status.updateAvailable || updatedNames.includes(self) || quietUpdateSet.has(self)) return null;
 				return {
@@ -18403,7 +18410,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 		}
 		//#endregion
 		//#region src/client/client-version.ts
-		const CLIENT_VERSION = "0.1.0";
+		const CLIENT_VERSION = "0.1.1";
 		/** Numeric x.y.z comparison; prerelease tags are ignored. null if either is not a version. */
 		function compareMarketVersions(a, b) {
 			const parse = (v) => {
@@ -19180,7 +19187,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
 									className: Market_module_css_default.grow,
 									children: [
-										t("staleBanner").replace("{0}", "0.1.0").replace("{1}", version ?? ""),
+										t("staleBanner").replace("{0}", "0.1.1").replace("{1}", version ?? ""),
 										" ",
 										hostCaps.selfReload || restartEnabled && restartReachable && debuggerLatch === null ? null : t(hostCaps.desktop ? "staleDesktopHint" : "staleManualHint"),
 										reloadingSelf === "failed" && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [" ", reloadError !== "" ? reloadError : t(hostCaps.desktop ? "staleDesktopHint" : "staleManualHint")] })
@@ -21721,7 +21728,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 												className: Market_module_css_default.depBadge,
 												children: t("deprecatedBadge")
 											})]
-										}), !missing && name !== "dsh-market" && name !== "dshmarket" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										}), !missing && name !== "dsh-market-plus" && name !== "dsh-market" && name !== "dshmarket" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 											className: Market_module_css_default.irowMenu,
 											children: renderInstalledBlockMenu(name)
 										})]
@@ -24137,7 +24144,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 			const notificationSnapshot = useUpdateNotifications();
 			(0, react.useEffect)(() => {
 				if (!notificationSnapshot.loaded) return;
-				const own = notificationSnapshot.updates.dshmarket ?? notificationSnapshot.updates["dsh-market"];
+				const own = notificationSnapshot.updates["dsh-market-plus"] ?? notificationSnapshot.updates.dshmarket ?? notificationSnapshot.updates["dsh-market"];
 				setUpdate(own === void 0 ? null : readUpdate(own));
 			}, [notificationSnapshot.updates, notificationSnapshot.loaded]);
 			const [phase, setPhase] = (0, react.useState)("idle");
@@ -24192,7 +24199,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 					} catch {}
 					try {
 						const body = await (await fetch(api("/dsh-market/updates"), { cache: "no-store" })).json();
-						const own = body.updates?.["dshmarket"] ?? body.updates?.["dsh-market"];
+						const own = body.updates?.["dsh-market-plus"] ?? body.updates?.["dshmarket"] ?? body.updates?.["dsh-market"];
 						if (live && own !== void 0) setUpdate(readUpdate(own));
 						refreshUpdateNotifications();
 					} catch {}
@@ -24216,7 +24223,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 				(async () => {
 					try {
 						const body = await post(api("/dsh-market/update"), {
-							name: "dshmarket",
+							name: "dsh-market-plus",
 							...update?.restoreRequired === true ? { restore: true } : {},
 							...update?.eligibleVersion != null ? { eligibleVersion: update.eligibleVersion } : {},
 							...force ? { force: true } : {}
@@ -24275,7 +24282,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 			/** Re-ask what this channel offers; the previous answer was for another one. */
 			const refreshUpdate = (0, react.useCallback)(async () => {
 				const body = await (await fetch(api("/dsh-market/updates") + "?force=1", { cache: "no-store" })).json();
-				const own = body.updates?.["dshmarket"] ?? body.updates?.["dsh-market"];
+				const own = body.updates?.["dsh-market-plus"] ?? body.updates?.["dshmarket"] ?? body.updates?.["dsh-market"];
 				setUpdate(own === void 0 ? null : readUpdate(own));
 				refreshUpdateNotifications();
 			}, []);

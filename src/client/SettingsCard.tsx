@@ -307,7 +307,7 @@ export function SettingsCard({ t, locale, onRemoved, sidebar, entries }: Setting
   const notificationSnapshot = useUpdateNotifications()
   useEffect(() => {
     if (!notificationSnapshot.loaded) return
-    const own = notificationSnapshot.updates.dshmarket ?? notificationSnapshot.updates['dsh-market']
+    const own = notificationSnapshot.updates['dsh-market-plus'] ?? notificationSnapshot.updates.dshmarket ?? notificationSnapshot.updates['dsh-market']
     setUpdate(own === undefined ? null : readUpdate(own))
   }, [notificationSnapshot.updates, notificationSnapshot.loaded])
   const [phase, setPhase] = useState<Phase>('idle')
@@ -365,7 +365,7 @@ export function SettingsCard({ t, locale, onRemoved, sidebar, entries }: Setting
       try {
         const response = await fetch(api('/dsh-market/updates'), { cache: 'no-store' })
         const body = (await response.json()) as { updates?: Record<string, RawUpdate> }
-        const own = body.updates?.['dshmarket'] ?? body.updates?.['dsh-market']
+        const own = body.updates?.['dsh-market-plus'] ?? body.updates?.['dshmarket'] ?? body.updates?.['dsh-market']
         if (live && own !== undefined) setUpdate(readUpdate(own))
         void refreshUpdateNotifications()
       } catch { /* an update check that fails leaves the row without an offer */ }
@@ -390,7 +390,7 @@ export function SettingsCard({ t, locale, onRemoved, sidebar, entries }: Setting
     void (async () => {
       try {
         const body = await post(api('/dsh-market/update'), {
-          name: 'dshmarket',
+          name: 'dsh-market-plus',
           ...(update?.restoreRequired === true ? { restore: true } : {}),
           ...(update?.eligibleVersion != null ? { eligibleVersion: update.eligibleVersion } : {}),
           ...(force ? { force: true } : {}),
@@ -441,7 +441,7 @@ export function SettingsCard({ t, locale, onRemoved, sidebar, entries }: Setting
   const refreshUpdate = useCallback(async (): Promise<void> => {
     const response = await fetch(api('/dsh-market/updates') + '?force=1', { cache: 'no-store' })
     const body = (await response.json()) as { updates?: Record<string, RawUpdate> }
-    const own = body.updates?.['dshmarket'] ?? body.updates?.['dsh-market']
+    const own = body.updates?.['dsh-market-plus'] ?? body.updates?.['dshmarket'] ?? body.updates?.['dsh-market']
     setUpdate(own === undefined ? null : readUpdate(own))
     void refreshUpdateNotifications()
   }, [])

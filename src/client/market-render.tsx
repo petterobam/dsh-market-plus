@@ -1023,7 +1023,7 @@ export function useMarketRender(c: MarketRenderIn) {
 
   /** Installed plugins the market itself cannot group (#60). */
   const groupableNames = Object.keys(installed)
-    .filter(name => name !== 'dsh-market' && name !== 'dshmarket' && !dependencyOnlyNames.has(name))
+    .filter(name => name !== 'dsh-market-plus' && name !== 'dsh-market' && name !== 'dshmarket' && !dependencyOnlyNames.has(name))
   /** Names already inside some group; everything else shows under "ungrouped". */
   const groupedNames = useMemo(() => new Set(Object.values(groups).flat()), [groups])
   const ungroupedNames = groupableNames.filter(name => !groupedNames.has(name))
@@ -1095,7 +1095,9 @@ export function useMarketRender(c: MarketRenderIn) {
   // Installed row; it is now a one-line notice on Installed that says what
   // updating does (MarketHead), so the version is named before it is taken.
   const marketOffer = (() => {
-    const self = installed['dshmarket'] !== undefined ? 'dshmarket' : 'dsh-market'
+    const self = installed['dsh-market-plus'] !== undefined
+      ? 'dsh-market-plus'
+      : installed['dshmarket'] !== undefined ? 'dshmarket' : 'dsh-market'
     const status = updates[self]
     if (!status || !status.updateAvailable || updatedNames.includes(self) || quietUpdateSet.has(self)) return null
     return {

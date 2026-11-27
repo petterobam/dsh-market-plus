@@ -318,7 +318,7 @@ export function marketVersion(): string {
 }
 
 /** The market's own package names, as they appear in a profile manifest. */
-const SELF_NAMES = new Set(['dshmarket', 'dsh-market'])
+const SELF_NAMES = new Set(['dsh-market-plus', 'dshmarket', 'dsh-market'])
 
 /**
  * Rebuild a GitHub target for an update.
@@ -3509,7 +3509,7 @@ export function mountMarketRoutes(
    * development checkout has no newer files on disk to switch to.
    */
   const selfPackageName = (): string | null =>
-    ['dshmarket', 'dsh-market'].find(candidate => readInstalled(config.profile, activeProfileDir)[candidate] !== undefined) ?? null
+    ['dsh-market-plus', 'dshmarket', 'dsh-market'].find(candidate => readInstalled(config.profile, activeProfileDir)[candidate] !== undefined) ?? null
   const hostHmr = () => asHmr(host.get?.('hmr'))
   const selfReloadAvailable = (): boolean =>
     hostHmr() !== undefined && host.get?.('profileContext') !== undefined && selfPackageName() !== null
@@ -8597,7 +8597,7 @@ export function mountMarketRoutes(
                 hmr: hostHmr,
                 runningVersion: marketVersion(),
                 installedVersion: () => name === null ? null : readInstalledVersion(config.profile, name, activeProfileDir),
-                packageDir: () => join(activeProfileDir, 'node_modules', name ?? 'dshmarket'),
+                packageDir: () => join(activeProfileDir, 'node_modules', name ?? 'dsh-market-plus'),
                 instanceId: instanceClaim?.id ?? '',
                 log: (level, detail) => logEvent(level, 'reload', detail),
               })
