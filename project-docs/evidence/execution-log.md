@@ -79,9 +79,17 @@
 - `dsh-plugin-huace-programming@0.7.2` 已发布，ZIP SHA-256 `df434536fe6cb5e2d41094fb6d7c58a7b608f10ba5a98d63a4ca4c868cafd694`，包含业务/官方工具/知识库三类插件的管理与研发 Skill 说明。
 - `windchat-buddy` 已提交并推送 `372baec`：内置依赖切到 `dsh-market-plus@0.1.2`，四分类 tab 宽度改为 `720px`；Desktop 目标测试 139 passed、1 skipped，build 与 typecheck 通过。
 
-### 仍待执行
+### 当时仍待执行
 
-- 真实 Profile 仍残留 `node_modules/dshmarket` 目录和 `pnpm-lock.yaml` importer；运行日志仍可能出现上游 `dsh-market` namespace，需要在新本地安装后清理并复验。
-- `windchat-buddy` 内置依赖仍指向 `dsh-market-plus@0.1.1`，源码市场 `0.1.2` 尚未打包发布。
-- `photoshot`、`programming`、`dsh-market-plus` 的变更尚未提交/推送，插件版本尚未发布，线上 `plugin_kind` 尚未迁移为 `tool`。
-- 按用户要求暂停打包、发布和 `bash dev.sh --install`，等待本地验收。
+- 真实 Profile 的旧 `dshmarket` 目录和 pnpm lock 条目可在下一次本地安装后继续清理。
+- Desktop 客户端打包、签名、安装与发布仍由用户另行发起。
+
+## 2026-11-30 dsh-market-plus 与上游 dsh-market 分离
+
+- `dsh-market-plus@0.1.3`：插件 ID 固定为 `market-plus`，与上游 `dsh-market` / `dshmarket` 包名和入口分离。
+- Profile 同时存在 `dsh-market-plus` 与上游市场时，`dsh-market-plus` 作为当前市场运行；Desktop 保留上游依赖与安装状态，但过滤其 Loader 层，避免两套 `/dsh-market/*` 路由冲突。
+- 上游市场会出现在 `dsh-market-plus` 的「已安装」列表，可像普通插件一样卸载；`dsh-market-plus` 自身仍只能通过专用 self-uninstall 入口或 CLI 移除。
+- 面板右上角已移除 `dsh-market` 仓库引用与「申请收录插件」跳转，仅保留版本/更新状态。
+- 验证：`dsh-market-plus` 全量测试 `4351 passed / 3 skipped`；Desktop 全量测试 `2076 passed / 4 skipped`；双方 typecheck 与 build 通过。
+- 发布：`market-plus@0.1.3`，ZIP SHA-256 `5c4c8d0cad956779c5e8619d5066822c831e3a73a238a3411690c96c255e86ca`；tgz SHA-256 `632f23547540d1d082a13ea2f9afb4ffce96b7bba0ab2f8d047a9dc765d90d80`。
+- 代码提交：`dsh-market-plus` `c144c41`；`windchat-buddy` Desktop 提交 `9c5dacc`。
