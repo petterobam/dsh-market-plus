@@ -102,3 +102,4 @@
 - 验证：`dsh-market-plus` typecheck、build、全量测试通过（135 passed files / 1 skipped；4356 passed / 3 skipped tests）；`windchat-buddy` Desktop typecheck、build 与相关回归测试通过。
 - 发布：`market-plus@0.1.4`，ZIP SHA-256 `9c058b85f408899e7b7a83ffa7f28fa8df93d37d63d47d67109bab483f0cbedf`；tgz SHA-256 `543908a8177832099a0649f7f5f77efce32033241993870b24f4e4e67f925af2`。
 - 线上回读：`market-plus` 状态 `published`、`latest_version=0.1.4`、`plugin_kind=tool`；ZIP 与 tgz 均位于固定 OSS 路径。
+- Desktop 合并提交：`713ff86`，已推送 `origin/main`，取消 `dsh-market-plus` 的内置依赖。
