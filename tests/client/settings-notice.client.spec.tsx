@@ -118,7 +118,7 @@ function fakeHost(options: { tab?: boolean; closes?: boolean; closeLabel?: boole
       if (!tab) return
       const el = document.createElement('button')
       el.setAttribute('role', 'tab')
-      el.id = ':r1:-dsh-market'
+      el.id = ':r1:-dsh-market-plus'
       el.setAttribute('aria-selected', 'false')
       el.addEventListener('click', () => { events.push('tab'); el.setAttribute('aria-selected', 'true') })
       document.body.appendChild(el)
@@ -142,7 +142,7 @@ describe('openMarketTab', () => {
     const host = fakeHost({ tab: false })
     const own = document.createElement('button')
     own.setAttribute('role', 'tab')
-    own.id = 'x-dsh-market'
+    own.id = 'x-dsh-market-plus'
     host.dialog.appendChild(own)
     const click = vi.fn()
     own.addEventListener('click', click)

@@ -6105,6 +6105,25 @@ describe('catalog card tips match official Discover', () => {
   })
 })
 
+describe('market identity and management', () => {
+  it('removes the top-right repository and submission jumps', () => {
+    const source = readFileSync(resolve('src/client/MarketHead.tsx'), 'utf8')
+    expect(source).not.toContain('https://github.com/petterobam/dsh-market-plus')
+    expect(source).not.toContain('awesome-dsh-plugin/awesome-dsh-plugin')
+    expect(source).not.toContain('submitPlugin')
+  })
+
+  it('treats only dsh-market-plus as self and leaves upstream dsh-market manageable', () => {
+    const installed = readFileSync(resolve('src/client/InstalledTab.tsx'), 'utf8')
+    const render = readFileSync(resolve('src/client/market-render.tsx'), 'utf8')
+    expect(installed).toContain('name !== selfName')
+    expect(installed).not.toContain("name !== 'dshmarket'")
+    expect(render).toContain('filter(name => name !== selfName')
+    expect(render).not.toContain("name !== 'dshmarket'")
+    expect(render).toContain('const self = selfName')
+  })
+})
+
 describe('favorites (#414)', () => {
   function favoritesStub(initial: string[] = [], installed: Record<string, string> = {}) {
     const state = { favorites: [...initial] }
@@ -12137,7 +12156,7 @@ describe('Plugins page tab lays out as page content', () => {
     const { container } = render(<MarketSection {...props()} />)
     expect(await screen.findByRole('heading', { name: en.nav })).toBeTruthy()
     expect(screen.getByText(en.subtitle)).toBeTruthy()
-    expect(screen.getByRole('link', { name: en.submitPlugin })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: en.submitPlugin })).toBeNull()
     // Export log is no longer a button in the heading row; it is in the menu.
     expect(screen.queryByRole('button', { name: en.exportLog })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: en.headMore }))

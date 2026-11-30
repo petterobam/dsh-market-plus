@@ -96,10 +96,13 @@ export function setGroupMembers(
   if (!Array.isArray(members)) return { ok: false, error: 'members must be an array / 成员必须是数组' }
   const kept: string[] = []
   const seen = new Set<string>()
+  const selfName = installed.has('dsh-market-plus')
+    ? 'dsh-market-plus'
+    : installed.has('dshmarket') ? 'dshmarket' : 'dsh-market'
   for (const member of members) {
     if (typeof member !== 'string' || member === '' || seen.has(member)) continue
     // The market itself never participates in groups (#60 assumptions).
-    if (member === 'dsh-market-plus' || member === 'dsh-market' || member === 'dshmarket') continue
+    if (member === selfName) continue
     seen.add(member)
     if (installed.has(member)) kept.push(member)
   }

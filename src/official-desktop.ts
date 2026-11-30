@@ -286,8 +286,8 @@ const REFUSAL_COPY: Record<string, { zh: string; en: string }> = {
 }
 
 /**
- * The market's own package names. A desktop profile installs it from npm as
- * `dshmarket`; a fork or a local checkout can declare the repository's name.
+ * The market's own package name. The upstream dsh-market stays a separate
+ * plugin and is managed through the ordinary profile package path.
  */
 const SELF_NAMES = new Set(['dsh-market-plus', 'dshmarket', 'dsh-market'])
 

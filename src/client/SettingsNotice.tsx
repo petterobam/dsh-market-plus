@@ -20,7 +20,7 @@ import type { HostNavigation, HostNavigationStore } from './host-navigation.ts'
 import type { Translate } from './market-data.ts'
 
 /** The ids a Plugins page tab can carry: the generic registration and Wind Buddy's static slot. */
-export const MARKET_TAB_IDS = ['dsh-market-plus', 'third-party-market', 'dsh-market'] as const
+export const MARKET_TAB_IDS = ['dsh-market-plus', 'third-party-market'] as const
 
 const CLOSE_LABEL = /^(关闭|关闭对话框|Close|Close dialog|閉じる)$/i
 

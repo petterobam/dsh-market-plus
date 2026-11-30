@@ -49,7 +49,7 @@ import {
   hasUnsettledPackageRun, loadHostProfileLock, PendingCheckoutLinks, withIdleProfile,
   type CheckoutRecoveryEntry, type CheckoutRecoveryStatus, type PendingCheckoutLink,
 } from './pending-checkout-links.ts'
-import { addProfileBundle, bundleExpressionRowIds, bundleOptOutRowIds, bundlePatchInsertedIds, bundlesDroppedFromProfile, declareProfileDependency, dropFromManifest, dropReleaseAgeExcludes, generationManagedNames, hasLoadableEntry, holdsNativeAddon, INBOX_BUNDLES, isDshProfileName, profileDir, readDependencyOwners, readGitResolutionCommit, readInstalled, readInstalledManifest, readInstalledPackageName, readInstalledRepoEvidence, readInstalledVersion, readLockCommits, readProfileBundles, readProfileManifestSnapshot, readThirdPartyInstalled, removeProfileBundle, parsePatchRows, restoreProfileManifest, restoreRemovedProfileBundle, setAllowBuilds, shippedInsertedRowIds, type ProfileManifestSnapshot } from './profile.ts'
+import { addProfileBundle, bundleExpressionRowIds, bundleOptOutRowIds, bundlePatchInsertedIds, bundlesDroppedFromProfile, declareProfileDependency, dropFromManifest, dropReleaseAgeExcludes, generationManagedNames, hasLoadableEntry, holdsNativeAddon, INBOX_BUNDLES, isDshProfileName, profileDir, readDependencyOwners, readGitResolutionCommit, readInstalled, readInstalledManifest, readInstalledPackageName, readInstalledRepoEvidence, readInstalledVersion, readLockCommits, readProfileBundles, readProfileManifestSnapshot, readThirdPartyInstalled, removeProfileBundle, parsePatchRows, restoreProfileManifest, restoreRemovedProfileBundle, selfMarketPackage, setAllowBuilds, shippedInsertedRowIds, type ProfileManifestSnapshot } from './profile.ts'
 import { assessProfile, classifyPeer, introducedDuplicateNames, introducedRisks, type CompatibilityRisk } from './compatibility.ts'
 import { runningAgentIds, type AgentsLookup } from './agents.ts'
 import { DrainCoordinator, DrainNoop, DrainRefusal, type DrainExecutionResult, type DrainIntent, type DrainMutationGate } from './drain.ts'
@@ -316,9 +316,6 @@ export function marketVersion(): string {
   }
   return cachedVersion
 }
-
-/** The market's own package names, as they appear in a profile manifest. */
-const SELF_NAMES = new Set(['dsh-market-plus', 'dshmarket', 'dsh-market'])
 
 /**
  * Rebuild a GitHub target for an update.
@@ -2898,7 +2895,13 @@ export function mountMarketRoutes(
       // here it also removes the code that is going to answer this request.
       // The running spec wins; the backup's is reported so the update flow
       // can apply it as its own restart-aware operation.
-      const selfPins = pinRunningDeps(mergedManifest, manifestBefore, SELF_NAMES)
+      const beforeDependencies = Object.fromEntries(
+        Object.entries((manifestBefore.dependencies ?? {}) as Record<string, unknown>)
+          .filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+      )
+      const selfName = selfMarketPackage(beforeDependencies)
+      const selfNames = new Set(selfName === null ? [] : [selfName])
+      const selfPins = pinRunningDeps(mergedManifest, manifestBefore, selfNames)
       mergedManifest.dependencies = selfPins.dependencies
       if (selfPins.pinned.length > 0) {
         logEvent('warn', 'restore', `kept the running market version — ${selfPins.pinned.map(dep => `${dep.name}: ${dep.from} -> ${dep.to}`).join('; ')}`)
@@ -2940,8 +2943,8 @@ export function mountMarketRoutes(
       // under the live module — the two ways a restore breaks the very plugin
       // that is running it. It is the one dependency a restore never has to
       // re-add: it is installed, and `selfPins` already kept its spec.
-      const selfDependencies = dependencies.filter(([name]) => SELF_NAMES.has(name))
-      const retryDependencies = dependencies.filter(([name]) => !SELF_NAMES.has(name))
+      const selfDependencies = dependencies.filter(([name]) => selfNames.has(name))
+      const retryDependencies = dependencies.filter(([name]) => !selfNames.has(name))
       const retryNames = new Set(retryDependencies.map(([name]) => name))
       manifest.dependencies = Object.fromEntries(selfDependencies)
       if (Array.isArray(manifest.dsh?.profile?.bundles)) {
@@ -3261,9 +3264,10 @@ export function mountMarketRoutes(
     // unreleased work.
     const channel = activeChannel()
     const installed = readInstalled(config.profile, activeProfileDir)
+    const selfName = selfPackageName()
     const channelFor = new Map(
       Object.keys(installed)
-        .filter(name => SELF_NAMES.has(name))
+        .filter(name => name === selfName)
         .map(name => [name, channel] as const),
     )
     const onlineSourceFor = new Map<string, string>()
@@ -3508,8 +3512,8 @@ export function mountMarketRoutes(
    * and later) and the market is an installed package of this profile — a
    * development checkout has no newer files on disk to switch to.
    */
-  const selfPackageName = (): string | null =>
-    ['dsh-market-plus', 'dshmarket', 'dsh-market'].find(candidate => readInstalled(config.profile, activeProfileDir)[candidate] !== undefined) ?? null
+  const selfPackageName = (): string | null => selfMarketPackage(readInstalled(config.profile, activeProfileDir))
+  const isSelfName = (name: string): boolean => name === selfPackageName()
   const hostHmr = () => asHmr(host.get?.('hmr'))
   const selfReloadAvailable = (): boolean =>
     hostHmr() !== undefined && host.get?.('profileContext') !== undefined && selfPackageName() !== null
@@ -4562,7 +4566,7 @@ export function mountMarketRoutes(
           // The update route's own rule (#991): the Desktop moves a stable npm
           // install only to a stable release, so a prerelease found here would
           // be an enabled button that answers 409 (#1161).
-          const stableOnly = upgradeOnly && config.desktopHost === true && !SELF_NAMES.has(npmName)
+          const stableOnly = upgradeOnly && config.desktopHost === true && !isSelfName(npmName)
             && isStableReleaseVersion(currentVersion)
           const compatibleVersion = await findCompatibleVersion(
             npmName,
@@ -5185,7 +5189,7 @@ export function mountMarketRoutes(
             const body = (await readJsonBody(request)) as { name?: unknown; enabled?: unknown }
             const name = typeof body.name === 'string' ? body.name : ''
             const enabled = body.enabled === true
-            if (name === 'dsh-market-plus' || name === 'dsh-market' || name === 'dshmarket') {
+            if (name === 'dsh-market-plus') {
               sendJson(response, 400, { error: 'the market cannot be disabled from its own page; use the dsh CLI' })
               return
             }
@@ -6006,7 +6010,7 @@ export function mountMarketRoutes(
           // Same door, one notch wider for the desktop proxy (#903): the
           // card hides a remove button that could only ever answer 403.
           selfUninstallReachable: selfUninstallReachableFrom(request),
-          selfManaged: installed['dsh-market-plus'] !== undefined || installed.dshmarket !== undefined || installed['dsh-market'] !== undefined,
+          selfManaged: selfPackageName() !== null,
           // Whether POST /dsh-market/reload-self can swap a newer build of the
           // market in without restarting DSH. The page that has just loaded a
           // newer client than this server reads it to choose between "reload
@@ -6563,7 +6567,7 @@ export function mountMarketRoutes(
               sendJson(response, 400, { error: 'restore 只适用于 link:/file: 的本地开发安装。 / Restore only applies to locally developed link:/file: installs.' })
               return
             }
-            if (restore && SELF_NAMES.has(name) && spec.toLowerCase().startsWith('link:')) {
+            if (restore && isSelfName(name) && spec.toLowerCase().startsWith('link:')) {
               sendJson(response, 400, { error: '市场的本地开发链接不会被线上版本替换。 / The market\'s local development link is never replaced by an online release.' })
               return
             }
@@ -6705,7 +6709,7 @@ export function mountMarketRoutes(
             // told an update existed and then handed the stable build. The
             // dist-tag has to follow the same setting the offer came from.
             // The market follows its channel; everything else is `latest`.
-            const selfChannel = SELF_NAMES.has(name) ? activeChannel() : null
+            const selfChannel = isSelfName(name) ? activeChannel() : null
             const tag = selfChannel === null ? 'latest' : DIST_TAG[selfChannel]
             let expectedNpmVersion: string | null = releaseUpdate?.version ?? null
             /** The target could not be pinned because registry lookups failed (#1047). */
@@ -6747,7 +6751,7 @@ export function mountMarketRoutes(
               // #991: Revalidate under the mutation lock against the CURRENT registry
               // and profile policy. The client's target is an optimistic concurrency
               // token, never an authorization to bypass pnpm's release-age window.
-              const desktopStable = config.desktopHost === true && !SELF_NAMES.has(name)
+              const desktopStable = config.desktopHost === true && !isSelfName(name)
                 && isNpmRollbackSource && isStableReleaseVersion(installedVersion)
               if (desktopStable && compatVersion !== null && !isStableReleaseVersion(compatVersion)) {
                 sendJson(response, 409, {
@@ -8116,7 +8120,7 @@ export function mountMarketRoutes(
      * page. Deliberately NOT the generic uninstall route, which keeps
      * refusing the market: a destructive action on the thing serving the
      * request should be reachable only from the surface built for it, and
-     * never as a stray `{ name: "dshmarket" }` on the ordinary path.
+     * never as a stray `{ name: "dsh-market-plus" }` on the ordinary path.
      *
      * Removing itself is safe, which is not obvious and was measured before
      * this was written: an already-imported module does not vanish with its
@@ -8471,7 +8475,7 @@ export function mountMarketRoutes(
           // button whose failure leaves the user with no other way out of the
           // page they are looking at (#903).
           sendJson(response, 403, {
-            error: `不能从这个地址卸载插件市场（只接受本机同源请求）。请在运行 DSH 的机器上执行 \`dsh plugin --profile ${config.profile} remove dshmarket\`；桌面端也可以在它自己的「设置 → 插件」里移除。 / The market can only be removed from the same machine it runs on. Run \`dsh plugin --profile ${config.profile} remove dshmarket\` there, or remove it from the desktop app's Settings → Plugins.`,
+            error: `不能从这个地址卸载插件市场（只接受本机同源请求）。请在运行 DSH 的机器上执行 \`dsh plugin --profile ${config.profile} remove dsh-market-plus\`；桌面端也可以在它自己的「设置 → 插件」里移除。 / The market can only be removed from the same machine it runs on. Run \`dsh plugin --profile ${config.profile} remove dsh-market-plus\` there, or remove it from the desktop app's Settings → Plugins.`,
           })
           return
         }
@@ -8486,7 +8490,7 @@ export function mountMarketRoutes(
               return
             }
             const installed = readInstalled(config.profile, activeProfileDir)
-            const selfName = ['dsh-market-plus', 'dshmarket', 'dsh-market'].find(candidate => installed[candidate] !== undefined)
+            const selfName = installed['dsh-market-plus'] !== undefined ? 'dsh-market-plus' : undefined
             if (selfName === undefined) {
               sendJson(response, 400, { error: 'the market is not an installed dependency of this profile' })
               return
@@ -8909,7 +8913,7 @@ export function mountMarketRoutes(
             // has a concrete thing to go fix, so an override would only help
             // them break their next boot.
             const force = body.force === true
-            if (name === 'dsh-market-plus' || name === 'dsh-market' || name === 'dshmarket') {
+            if (name === 'dsh-market-plus') {
               sendJson(response, 400, { error: 'the market cannot uninstall itself; use the dsh CLI' })
               return
             }

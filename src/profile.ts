@@ -78,6 +78,17 @@ export const WIND_BUDDY_MANAGED_PACKAGES = new Set([
   'dsh-market-plus',
 ])
 
+/** The upstream market remains independently installable and removable. */
+const UPSTREAM_MARKET_PACKAGES = new Set(['dshmarket', 'dsh-market'])
+
+/** The package actually acting as the running market in this profile. */
+export function selfMarketPackage(installed: Readonly<Record<string, string>>): string | null {
+  if (installed['dsh-market-plus'] !== undefined) return 'dsh-market-plus'
+  if (installed.dshmarket !== undefined) return 'dshmarket'
+  if (installed['dsh-market'] !== undefined) return 'dsh-market'
+  return null
+}
+
 function hasWindBuddyManifest(manifest: unknown): boolean {
   if (manifest === null || typeof manifest !== 'object' || Array.isArray(manifest)) return false
   const dsh = (manifest as { dsh?: unknown }).dsh
@@ -95,11 +106,15 @@ export function readThirdPartyInstalled(
   const installed = readInstalled(profile, explicitDir)
   const visible: Record<string, string> = {}
   for (const [name, spec] of Object.entries(installed)) {
-    if (name === 'dsh-market-plus' && options.includeSelf !== false) {
-      visible[name] = spec
+    if (name === 'dsh-market-plus') {
+      if (options.includeSelf !== false) visible[name] = spec
       continue
     }
     if (WIND_BUDDY_MANAGED_PACKAGES.has(name)) continue
+    if (UPSTREAM_MARKET_PACKAGES.has(name)) {
+      visible[name] = spec
+      continue
+    }
     if (hasWindBuddyManifest(readInstalledManifest(profile, name, explicitDir))) continue
     visible[name] = spec
   }

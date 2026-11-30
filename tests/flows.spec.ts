@@ -10693,10 +10693,28 @@ describe('self-uninstall — the market removing itself from its settings card',
     expect((await bed.dispatch('POST', '/dsh-market/self-uninstall', { confirm: true }, { remoteAddress: '192.168.1.7' })).status).toBe(403)
   })
 
-  it('the ordinary uninstall route still refuses the market', async () => {
-    // Adding a way to remove the market must not quietly open the old one.
-    const viaGeneric = await bed.dispatch('POST', '/dsh-market/uninstall', { name: 'dshmarket' })
+  it('the ordinary uninstall route still refuses dsh-market-plus itself', async () => {
+    const viaGeneric = await bed.dispatch('POST', '/dsh-market/uninstall', { name: 'dsh-market-plus' })
     expect(viaGeneric.status).toBe(400)
+    expect(String(viaGeneric.json.error)).toContain('cannot uninstall itself')
+  })
+
+  it('allows dsh-market-plus to uninstall upstream dsh-market as a normal plugin', async () => {
+    const manifestPath = join(fake.profileDir, 'package.json')
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+    manifest.dependencies = { 'dsh-market-plus': '0.1.2', dshmarket: '1.82.0' }
+    manifest.dsh = { profile: { bundles: ['dsh-market-plus', 'dshmarket'] } }
+    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
+    for (const name of ['dsh-market-plus', 'dshmarket']) {
+      const packageDir = join(fake.profileDir, 'node_modules', name)
+      mkdirSync(packageDir, { recursive: true })
+      writeFileSync(join(packageDir, 'package.json'), JSON.stringify({ name, version: name === 'dshmarket' ? '1.82.0' : '0.1.2' }))
+    }
+
+    const removed = await bed.dispatch('POST', '/dsh-market/uninstall', { name: 'dshmarket' })
+
+    expect(removed.status).toBe(200)
+    expect(fake.calls).toContainEqual(['remove', 'dshmarket'])
   })
 })
 

@@ -8,7 +8,7 @@ afterEach(() => { cleanup(); document.body.innerHTML = '' })
 it('closes the Add plugin menu and selects the market tab on the Plugins page', async () => {
   const tab = document.createElement('div')
   tab.setAttribute('role', 'tab')
-  tab.id = 'plugins-tab-dsh-market'
+    tab.id = 'plugins-tab-dsh-market-plus'
   const clicked = vi.fn()
   tab.addEventListener('click', clicked)
   document.body.appendChild(tab)
@@ -24,7 +24,7 @@ it('opens the Plugins page first when the market tab is not in view', async () =
   const openList = vi.fn(() => {
     const tab = document.createElement('div')
     tab.setAttribute('role', 'tab')
-    tab.id = 'x-dsh-market'
+    tab.id = 'x-dsh-market-plus'
     tab.addEventListener('click', () => { tab.dataset.clicked = '1' })
     document.body.appendChild(tab)
   })

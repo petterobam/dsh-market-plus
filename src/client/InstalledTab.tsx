@@ -67,7 +67,7 @@ type InstalledTabCtx = { props: MarketSectionProps }
   & Pick<MarketGroupsBackupCtx,
     'cancelCreateGroup' | 'dependencyOnlyNames' | 'doAssign' | 'doCreateGroup' | 'doDeleteGroup' |
     'doGroupToggle' | 'doRemoveMember' | 'doToggle' | 'ignoredUpdateSet' | 'openAddPanel' |
-    'toggleCollapsedGroup' | 'unignoreUpdateNotice'>
+    'selfName' | 'toggleCollapsedGroup' | 'unignoreUpdateNotice'>
   & Pick<MarketRenderCtx,
     'authoredDescription' | 'batchActions' | 'groupQuery' | 'installedBlurb' | 'installedThemeNames' |
     'matchesInstalledQuery' | 'onOffSwitch' | 'openThemePanel' | 'orderedInstalledEntries' |
@@ -82,7 +82,7 @@ export function InstalledTab({ c }: { c: InstalledTabCtx }) {
     doGroupToggle, doRemoveMember, doToggle, doUpdate, effectiveDisabledSet, groupMenuFor,
     groupOrder, groupQuery, groups, hostCompatibility, hostVersion, ignoredUpdateSet, installTimes,
     installedBlurb, installedFiles, installedSearchReset, installedSort, installedThemeNames,
-    installedView, lang, matchesInstalledQuery, newGroupName, noteDraft, notes, notingName,
+    installedView, lang, matchesInstalledQuery, newGroupName, noteDraft, notes, notingName, selfName,
     onOffSwitch, openAddPanel, openNotes, openThemePanel, orderedInstalledEntries, pendingBackup,
     progressPct, progressText, qInstalled, removingName, renderInstalledBlockMenu, repoHints,
     repoIdentities, saveNote, setAddPanel, setAssignFor, setCat, setCollapsedGroups, setConfirming,
@@ -504,7 +504,7 @@ export function InstalledTab({ c }: { c: InstalledTabCtx }) {
                         </span>
                         {entry?.deprecated === true && <span className={css.depBadge}>{t('deprecatedBadge')}</span>}
                       </div>
-                      {!missing && name !== 'dsh-market-plus' && name !== 'dsh-market' && name !== 'dshmarket' && (
+                      {!missing && name !== selfName && (
                         <span className={css.irowMenu}>{renderInstalledBlockMenu(name)}</span>
                       )}
                       </div>

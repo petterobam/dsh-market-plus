@@ -441,7 +441,7 @@ export function SettingsCard({ t, locale, onRemoved, sidebar, entries }: Setting
   const refreshUpdate = useCallback(async (): Promise<void> => {
     const response = await fetch(api('/dsh-market/updates') + '?force=1', { cache: 'no-store' })
     const body = (await response.json()) as { updates?: Record<string, RawUpdate> }
-    const own = body.updates?.['dsh-market-plus'] ?? body.updates?.['dshmarket'] ?? body.updates?.['dsh-market']
+        const own = body.updates?.['dsh-market-plus'] ?? body.updates?.['dshmarket'] ?? body.updates?.['dsh-market']
     setUpdate(own === undefined ? null : readUpdate(own))
     void refreshUpdateNotifications()
   }, [])

@@ -5852,11 +5852,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 		* answer arrives late never remounts (and so never resets) the market.
 		*/
 		/** The ids a Plugins page tab can carry: the generic registration and Wind Buddy's static slot. */
-		const MARKET_TAB_IDS = [
-			"dsh-market-plus",
-			"third-party-market",
-			"dsh-market"
-		];
+		const MARKET_TAB_IDS = ["dsh-market-plus", "third-party-market"];
 		const CLOSE_LABEL = /^(关闭|关闭对话框|Close|Close dialog|閉じる)$/i;
 		function wait$3(ms) {
 			return new Promise((resolve) => {
@@ -15162,7 +15158,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 					return next;
 				});
 			}, []);
-			const selfName = installed["dsh-market-plus"] !== void 0 ? "dsh-market-plus" : installed["dshmarket"] !== void 0 ? "dshmarket" : "dsh-market";
+			const selfName = installed["dsh-market-plus"] !== void 0 ? "dsh-market-plus" : installed.dshmarket !== void 0 ? "dshmarket" : "dsh-market";
 			const updatableNames = Object.keys(installed).filter((name) => name !== selfName && !effectiveDisabledSet.has(name) && isPluginUpdatable(name, String(installed[name]), updates[name], updatedNames));
 			const batchUpdatableNames = updatableNames.filter((name) => updates[name]?.restoreRequired !== true);
 			const ignoredUpdateSet = (0, react.useMemo)(() => new Set(ignoredUpdateNames), [ignoredUpdateNames]);
@@ -17766,7 +17762,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 			*/
 			const pendingRefreshNames = (0, react.useMemo)(() => [.../* @__PURE__ */ new Set([...hotNames, ...refreshNames])], [hotNames, refreshNames]);
 			/** Installed plugins the market itself cannot group (#60). */
-			const groupableNames = Object.keys(installed).filter((name) => name !== "dsh-market-plus" && name !== "dsh-market" && name !== "dshmarket" && !dependencyOnlyNames.has(name));
+			const groupableNames = Object.keys(installed).filter((name) => name !== selfName && !dependencyOnlyNames.has(name));
 			/** Names already inside some group; everything else shows under "ungrouped". */
 			const groupedNames = (0, react.useMemo)(() => new Set(Object.values(groups).flat()), [groups]);
 			const ungroupedNames = groupableNames.filter((name) => !groupedNames.has(name));
@@ -17844,7 +17840,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 			const heldMarketVersion = marketUpdateStatus?.heldUpdate;
 			const showMarketWait = typeof heldMarketVersion?.latest === "string" && heldMarketVersion.latest !== "" && heldMarketVersion.latest !== eligibleMarketVersion && !updatedNames.includes(selfName) && !quietUpdateSet.has(selfName);
 			const marketOffer = (() => {
-				const self = installed["dsh-market-plus"] !== void 0 ? "dsh-market-plus" : installed["dshmarket"] !== void 0 ? "dshmarket" : "dsh-market";
+				const self = selfName;
 				const status = updates[self];
 				if (!status || !status.updateAvailable || updatedNames.includes(self) || quietUpdateSet.has(self)) return null;
 				return {
@@ -18410,7 +18406,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 		}
 		//#endregion
 		//#region src/client/client-version.ts
-		const CLIENT_VERSION = "0.1.2";
+		const CLIENT_VERSION = "0.1.3";
 		/** Numeric x.y.z comparison; prerelease tags are ignored. null if either is not a version. */
 		function compareMarketVersions(a, b) {
 			const parse = (v) => {
@@ -18834,39 +18830,22 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 										children: t("subtitle")
 									})
 								]
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 								className: Market_module_css_default.titleActions,
-								children: [
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("a", {
-										className: Market_module_css_default.repoLink,
-										href: "https://github.com/petterobam/dsh-market-plus",
-										target: "_blank",
-										rel: "noreferrer",
-										title: "dsh-market-plus · GitHub",
-										children: "dsh-market"
-									}),
-									version !== null && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-										className: Market_module_css_default.marketVersionGroup,
-										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-											className: Market_module_css_default.version,
-											title: t("versionHint"),
-											children: ["v", version]
-										}), marketOffer !== null && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-											type: "button",
-											className: Market_module_css_default.marketVersionUpdate,
-											disabled: updatingName !== null || busyUrl !== null,
-											onClick: takeMarketOffer,
-											children: updatingName === marketOffer.name ? t("updating") : t("marketVersionUpdateNow").replace("{0}", marketOffer.version === null ? "" : ` v${marketOffer.version.replace(/^v/, "")}`)
-										})]
-									}),
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("a", {
-										className: Market_module_css_default.submitLink,
-										href: "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/contributing.md",
-										target: "_blank",
-										rel: "noreferrer",
-										children: t("submitPlugin")
-									})
-								]
+								children: version !== null && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+									className: Market_module_css_default.marketVersionGroup,
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+										className: Market_module_css_default.version,
+										title: t("versionHint"),
+										children: ["v", version]
+									}), marketOffer !== null && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+										type: "button",
+										className: Market_module_css_default.marketVersionUpdate,
+										disabled: updatingName !== null || busyUrl !== null,
+										onClick: takeMarketOffer,
+										children: updatingName === marketOffer.name ? t("updating") : t("marketVersionUpdateNow").replace("{0}", marketOffer.version === null ? "" : ` v${marketOffer.version.replace(/^v/, "")}`)
+									})]
+								})
 							})]
 						}),
 						showSidebarAdded && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
@@ -19187,7 +19166,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
 									className: Market_module_css_default.grow,
 									children: [
-										t("staleBanner").replace("{0}", "0.1.2").replace("{1}", version ?? ""),
+										t("staleBanner").replace("{0}", "0.1.3").replace("{1}", version ?? ""),
 										" ",
 										hostCaps.selfReload || restartEnabled && restartReachable && debuggerLatch === null ? null : t(hostCaps.desktop ? "staleDesktopHint" : "staleManualHint"),
 										reloadingSelf === "failed" && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [" ", reloadError !== "" ? reloadError : t(hostCaps.desktop ? "staleDesktopHint" : "staleManualHint")] })
@@ -21274,7 +21253,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 		* The Installed tab: list and groups views, update/notes rows, install-task rows and per-plugin menus.
 		*/
 		function InstalledTab({ c }) {
-			const { activations, askRestore, askSourceMigration, assignFor, authoredDescription, batchActions, bootId, busyUrl, cancelCreateGroup, cancelling, catalogInstalled, collapsedGroups, creatingGroup, data, deletingGroup, dependencyOnlyNames, doAssign, doCancel, doCreateGroup, doDeleteGroup, doGroupToggle, doRemoveMember, doToggle, doUpdate, effectiveDisabledSet, groupMenuFor, groupOrder, groupQuery, groups, hostCompatibility, hostVersion, ignoredUpdateSet, installTimes, installedBlurb, installedFiles, installedSearchReset, installedSort, installedThemeNames, installedView, lang, matchesInstalledQuery, newGroupName, noteDraft, notes, notingName, onOffSwitch, openAddPanel, openNotes, openThemePanel, orderedInstalledEntries, pendingBackup, progressPct, progressText, qInstalled, removingName, renderInstalledBlockMenu, repoHints, repoIdentities, saveNote, setAddPanel, setAssignFor, setCat, setCollapsedGroups, setConfirming, setCreatingGroup, setDeletingGroup, setGroupMenuFor, setInstalledSort, setInstalledView, setNewGroupName, setNoteDraft, setNotingName, setQ, setQInstalled, setRenamingGroup, setRenamingValue, setShowTheirs, setTab, setWhyOpen, showTheirs, t, toggleCollapsedGroup, toggleUpdateExempt, togglingName, ungroupedNames, unignoreUpdateNotice, updateCheck, updateExemptSet, updatedNames, updates, updatingName, visibleGroupIds, visibleUngrouped, whyOpen } = c;
+			const { activations, askRestore, askSourceMigration, assignFor, authoredDescription, batchActions, bootId, busyUrl, cancelCreateGroup, cancelling, catalogInstalled, collapsedGroups, creatingGroup, data, deletingGroup, dependencyOnlyNames, doAssign, doCancel, doCreateGroup, doDeleteGroup, doGroupToggle, doRemoveMember, doToggle, doUpdate, effectiveDisabledSet, groupMenuFor, groupOrder, groupQuery, groups, hostCompatibility, hostVersion, ignoredUpdateSet, installTimes, installedBlurb, installedFiles, installedSearchReset, installedSort, installedThemeNames, installedView, lang, matchesInstalledQuery, newGroupName, noteDraft, notes, notingName, selfName, onOffSwitch, openAddPanel, openNotes, openThemePanel, orderedInstalledEntries, pendingBackup, progressPct, progressText, qInstalled, removingName, renderInstalledBlockMenu, repoHints, repoIdentities, saveNote, setAddPanel, setAssignFor, setCat, setCollapsedGroups, setConfirming, setCreatingGroup, setDeletingGroup, setGroupMenuFor, setInstalledSort, setInstalledView, setNewGroupName, setNoteDraft, setNotingName, setQ, setQInstalled, setRenamingGroup, setRenamingValue, setShowTheirs, setTab, setWhyOpen, showTheirs, t, toggleCollapsedGroup, toggleUpdateExempt, togglingName, ungroupedNames, unignoreUpdateNotice, updateCheck, updateExemptSet, updatedNames, updates, updatingName, visibleGroupIds, visibleUngrouped, whyOpen } = c;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
 				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					className: Market_module_css_default.installedTopRow,
@@ -21728,7 +21707,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 												className: Market_module_css_default.depBadge,
 												children: t("deprecatedBadge")
 											})]
-										}), !missing && name !== "dsh-market-plus" && name !== "dsh-market" && name !== "dshmarket" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										}), !missing && name !== selfName && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 											className: Market_module_css_default.irowMenu,
 											children: renderInstalledBlockMenu(name)
 										})]

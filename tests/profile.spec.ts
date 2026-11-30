@@ -102,13 +102,15 @@ describe('readInstalled', () => {
 })
 
 describe('readThirdPartyInstalled', () => {
-  it('keeps community plugins and the market itself, while hiding Wind Buddy official/built-in plugins', () => {
+  it('keeps community plugins, the market itself and upstream dsh-market, while hiding other Wind Buddy plugins', () => {
     const dir = writeProfile({ dependencies: {
       'dsh-loop': '^1.0.0',
       'dsh-plugin-screenwriting': '1.0.0',
       'dsh-plugin-knowledge-pose-reference': '1.0.0',
       'dsh-plugin-im': '4.13.0',
       'dsh-market-plus': 'https://example.test/dsh-market-plus.tgz',
+      dshmarket: '1.82.0',
+      'dsh-market': '1.82.0',
       'community-with-wind': '^1.0.0',
     } })
     const writeManifest = (name: string, manifest: Record<string, unknown>): void => {
@@ -121,14 +123,20 @@ describe('readThirdPartyInstalled', () => {
     writeManifest('dsh-plugin-knowledge-pose-reference', { name: 'dsh-plugin-knowledge-pose-reference', dsh: { wind: { pluginType: 'knowledge' } } })
     writeManifest('dsh-plugin-im', { name: 'dsh-plugin-im' })
     writeManifest('dsh-market-plus', { name: 'dsh-market-plus', dsh: { wind: { pluginType: 'tool' } } })
+    writeManifest('dshmarket', { name: 'dshmarket', dsh: { wind: { pluginType: 'business' } } })
+    writeManifest('dsh-market', { name: 'dsh-market', dsh: { wind: { pluginType: 'business' } } })
     writeManifest('community-with-wind', { name: 'community-with-wind', dsh: { wind: { pluginType: 'business' } } })
 
     expect(readThirdPartyInstalled('web')).toEqual({
       'dsh-loop': '^1.0.0',
       'dsh-market-plus': 'https://example.test/dsh-market-plus.tgz',
+      dshmarket: '1.82.0',
+      'dsh-market': '1.82.0',
     })
     expect(readThirdPartyInstalled('web', undefined, { includeSelf: false })).toEqual({
       'dsh-loop': '^1.0.0',
+      dshmarket: '1.82.0',
+      'dsh-market': '1.82.0',
     })
   })
 })

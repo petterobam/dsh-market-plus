@@ -458,7 +458,7 @@ export function useMarketGroupsBackup(c: MarketGroupsBackupIn) {
   // mid-run, which would strand the remaining items.
   const selfName = installed['dsh-market-plus'] !== undefined
     ? 'dsh-market-plus'
-    : installed['dshmarket'] !== undefined ? 'dshmarket' : 'dsh-market'
+    : installed.dshmarket !== undefined ? 'dshmarket' : 'dsh-market'
   const updatableNames = Object.keys(installed).filter(
     name => name !== selfName
       && !effectiveDisabledSet.has(name)

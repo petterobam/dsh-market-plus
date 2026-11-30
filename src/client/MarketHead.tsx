@@ -137,10 +137,6 @@ export function MarketHead({ c }: { c: MarketHeadCtx }) {
           <p className={css.sub}>{t('subtitle')}</p>
           </div>
           <div className={css.titleActions}>
-          {/* A quiet pointer back to the project — most visitors reach the
-              market through a client that embeds it, with no other way to
-              find the repo it came from. */}
-          <a className={css.repoLink} href="https://github.com/petterobam/dsh-market-plus" target="_blank" rel="noreferrer" title="dsh-market-plus · GitHub">dsh-market</a>
           {version !== null && (
             <span className={css.marketVersionGroup}>
               <span className={css.version} title={t('versionHint')}>v{version}</span>
@@ -158,7 +154,6 @@ export function MarketHead({ c }: { c: MarketHeadCtx }) {
               )}
             </span>
           )}
-          <a className={css.submitLink} href="https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/contributing.md" target="_blank" rel="noreferrer">{t('submitPlugin')}</a>
           </div>
         </div>
         )}
