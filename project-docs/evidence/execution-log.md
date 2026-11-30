@@ -69,6 +69,15 @@
 - `photoshot` 当前 `latest_version=0.1.0`、`plugin_kind=business`，ZIP SHA-256 为 `9b7ba1e8e57210c114c306377109ded2d1fc7dab462362e04dd4c9363b5d5a44`。
 - 结论：线上仍运行旧版后端/旧类型；必须先部署支持 `tool` 的 aigc-wind-chat，再迁移两个插件的类型并发布新版本。
 
+### 生产部署与发布结果（同日完成）
+
+- `aigc-wind-chat` 提交 `f739f55` 已推送并部署到生产；部署前完成 PostgreSQL 备份，后端 3 个 API replica 健康，IM sync worker 运行。
+- 生产插件广场已验证显示「官方业务 12 / 官方工具 2 / 知识库 4」；「官方工具」包含 `三方插件市场@0.1.2` 和 `Photoshot 图片编辑@0.1.1`。
+- `market-plus` 已迁移为 `tool`，`latest_version=0.1.2`，ZIP SHA-256 `57d032b79239b3829c9edd1c8caf585cf28acee0491508bd397f2b18a5274b0d`。
+- `photoshot` 已迁移为 `tool`，`latest_version=0.1.1`，ZIP SHA-256 `b178cbdc7b56a92e50d49420886017c4f742835f76036a75aee6a89613000860`。
+- `dsh-market-plus@0.1.2` 同时上传了 `.tgz` 内置依赖包，SHA-256 `55e45fcea5cfd326ced99b628c97ee32a2dcbbda7f04d10848270b9d510df4ab`，供 Desktop 直接安装。
+- `windchat-buddy` 已提交并推送 `372baec`：内置依赖切到 `dsh-market-plus@0.1.2`，四分类 tab 宽度改为 `720px`；Desktop 目标测试 139 passed、1 skipped，build 与 typecheck 通过。
+
 ### 仍待执行
 
 - 真实 Profile 仍残留 `node_modules/dshmarket` 目录和 `pnpm-lock.yaml` importer；运行日志仍可能出现上游 `dsh-market` namespace，需要在新本地安装后清理并复验。

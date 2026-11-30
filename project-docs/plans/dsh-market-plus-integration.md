@@ -138,12 +138,17 @@
 - 本地 `~/.agents/skills/buddy-plugin-manager` 与 `~/.agents/skills/wind-buddy-plugin-development` 已同步；本地没有独立的 `buddy-my-plugin-manager`，该职责由编程研发插件内置 Skill 承担。
 - 当前真实 Desktop 运行态已验证：插件页出现四个分类；「官方工具」下存在「三方插件市场」，状态为「官方工具已启用」；市场页显示 `dsh-market-plus` v0.1.1。
 
-### 待完成
+### 已完成
 
-- 部署 `aigc-wind-chat` 后端和前端后，将线上 `photoshot`、`market-plus` 的 `plugin_kind` 迁移为 `tool`。
-- 通过插件市场发布 `dsh-plugin-photoshot@0.1.1` 与 `dsh-plugin-huace-programming@0.7.2`，不能只上传 OSS。
-- 打包并发布 `dsh-market-plus@0.1.2`；源码已声明 `tool`，但当前内置依赖仍指向 `0.1.1`。
-- 将 `windchat-buddy` 的内置依赖切换到 `dsh-market-plus@0.1.2`，清理 Profile 旧 `dshmarket` 残留，再执行本地 `bash dev.sh --install` 验收。
+- `aigc-wind-chat` 后端和前端已部署到生产；线上 `photoshot`、`market-plus` 已迁移为 `plugin_kind=tool`。
+- 已通过插件市场发布 `dsh-plugin-photoshot@0.1.1` 和 `dsh-market-plus@0.1.2`，并重新读取管理端与公开目录核对版本、校验值和 OSS URL。
+- 生产插件广场已验证显示「官方业务 12 / 官方工具 2 / 知识库 4」；「官方工具」内为 `dsh-market-plus@0.1.2` 与 `Photoshot 图片编辑@0.1.1`。
+- `windchat-buddy` 的内置依赖已切换到 `dsh-market-plus@0.1.2`；插件分类 tab 宽度由 `320px` 扩到 `720px`。
+
+### 剩余
+
+- `dsh-plugin-huace-programming@0.7.2` 的官方工具 Skill 说明尚未发布到插件市场。
+- 真实 Profile 仍可进一步清理旧 `dshmarket` 目录和 pnpm lock importer，并执行本地 `bash dev.sh --install` 验收新的 `720px` tab 布局。
 
 ### 验证证据
 
