@@ -76,6 +76,7 @@
 - `market-plus` 已迁移为 `tool`，`latest_version=0.1.2`，ZIP SHA-256 `57d032b79239b3829c9edd1c8caf585cf28acee0491508bd397f2b18a5274b0d`。
 - `photoshot` 已迁移为 `tool`，`latest_version=0.1.1`，ZIP SHA-256 `b178cbdc7b56a92e50d49420886017c4f742835f76036a75aee6a89613000860`。
 - `dsh-market-plus@0.1.2` 同时上传了 `.tgz` 内置依赖包，SHA-256 `55e45fcea5cfd326ced99b628c97ee32a2dcbbda7f04d10848270b9d510df4ab`，供 Desktop 直接安装。
+- `dsh-plugin-huace-programming@0.7.2` 已发布，ZIP SHA-256 `df434536fe6cb5e2d41094fb6d7c58a7b608f10ba5a98d63a4ca4c868cafd694`，包含业务/官方工具/知识库三类插件的管理与研发 Skill 说明。
 - `windchat-buddy` 已提交并推送 `372baec`：内置依赖切到 `dsh-market-plus@0.1.2`，四分类 tab 宽度改为 `720px`；Desktop 目标测试 139 passed、1 skipped，build 与 typecheck 通过。
 
 ### 仍待执行

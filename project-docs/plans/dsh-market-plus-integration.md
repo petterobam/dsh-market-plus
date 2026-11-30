@@ -141,13 +141,12 @@
 ### 已完成
 
 - `aigc-wind-chat` 后端和前端已部署到生产；线上 `photoshot`、`market-plus` 已迁移为 `plugin_kind=tool`。
-- 已通过插件市场发布 `dsh-plugin-photoshot@0.1.1` 和 `dsh-market-plus@0.1.2`，并重新读取管理端与公开目录核对版本、校验值和 OSS URL。
+- 已通过插件市场发布 `dsh-plugin-photoshot@0.1.1`、`dsh-plugin-huace-programming@0.7.2` 和 `dsh-market-plus@0.1.2`，并重新读取管理端与公开目录核对版本、校验值和 OSS URL。
 - 生产插件广场已验证显示「官方业务 12 / 官方工具 2 / 知识库 4」；「官方工具」内为 `dsh-market-plus@0.1.2` 与 `Photoshot 图片编辑@0.1.1`。
 - `windchat-buddy` 的内置依赖已切换到 `dsh-market-plus@0.1.2`；插件分类 tab 宽度由 `320px` 扩到 `720px`。
 
 ### 剩余
 
-- `dsh-plugin-huace-programming@0.7.2` 的官方工具 Skill 说明尚未发布到插件市场。
 - 真实 Profile 仍可进一步清理旧 `dshmarket` 目录和 pnpm lock importer，并执行本地 `bash dev.sh --install` 验收新的 `720px` tab 布局。
 
 ### 验证证据
