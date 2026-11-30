@@ -93,3 +93,12 @@
 - 验证：`dsh-market-plus` 全量测试 `4351 passed / 3 skipped`；Desktop 全量测试 `2076 passed / 4 skipped`；双方 typecheck 与 build 通过。
 - 发布：`market-plus@0.1.3`，ZIP SHA-256 `5c4c8d0cad956779c5e8619d5066822c831e3a73a238a3411690c96c255e86ca`；tgz SHA-256 `632f23547540d1d082a13ea2f9afb4ffce96b7bba0ab2f8d047a9dc765d90d80`。
 - 代码提交：`dsh-market-plus` `c144c41`；`windchat-buddy` Desktop 提交 `9c5dacc`。
+
+## 2026-11-30 dsh-market-plus 可探测上游市场并改用官方更新口径
+
+- `dsh-market-plus@0.1.4`：`readThirdPartyInstalled` 现在同时从 `dependencies` 与 `dsh.profile.bundles` 探测 `dshmarket` / `dsh-market`，覆盖旧 Desktop 只写 bundle、不写依赖的 Profile。
+- 自身更新检查不再读取 npm 的落后 `latest`，改为读取有风 Buddy OSS 官方发布清单 `manifest.json`，并使用同一官方版本对应的 `.tgz` 安装包执行更新。
+- 开发中的 `link:` 市场仍保留本地开发语义，不会被官方发布自动替换。
+- 验证：`dsh-market-plus` typecheck、build、全量测试通过（135 passed files / 1 skipped；4356 passed / 3 skipped tests）；`windchat-buddy` Desktop typecheck、build 与相关回归测试通过。
+- 发布：`market-plus@0.1.4`，ZIP SHA-256 `9c058b85f408899e7b7a83ffa7f28fa8df93d37d63d47d67109bab483f0cbedf`；tgz SHA-256 `543908a8177832099a0649f7f5f77efce32033241993870b24f4e4e67f925af2`。
+- 线上回读：`market-plus` 状态 `published`、`latest_version=0.1.4`、`plugin_kind=tool`；ZIP 与 tgz 均位于固定 OSS 路径。
