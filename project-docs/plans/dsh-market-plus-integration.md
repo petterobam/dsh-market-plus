@@ -1,6 +1,6 @@
 # dsh-market-plus 三方插件市场：规划与验收
 
-- 状态：执行中
+- 状态：执行中（代码与运行态已验收，待提交、发布和本地安装）
 - 创建日期：2026-11-27
 - 上游：`git@github.com:dsh-market/dsh-market.git`（基线 `v1.82.0` / `18004a1`）
 - Fork：`git@github.com:petterobam/dsh-market-plus.git`
@@ -29,7 +29,7 @@
 ## 3. 关键现状与约束
 
 - 有风 Buddy 当前固定内核为 `0.2.0-rc.2`。
-- Desktop 通过 `.yarn/patches/@deepseek-ai-dsh-client-ui-plugin-manager-file-ac51f33329.patch` 定制了「官方业务 / 知识库」分类 tab，但当前没有声明 `plugins.tab` slot。
+- Desktop 通过 `.yarn/patches/@deepseek-ai-dsh-client-ui-plugin-manager-file-ac51f33329.patch` 定制了「官方业务 / 官方工具 / 知识库」分类 tab，并声明 `plugins.tab` slot 承载「三方插件市场」。
 - `dsh-market v1.82.0` 已具备 `plugins.tab` 客户端注册逻辑；宿主声明该 slot 后，市场可以成为「插件」页 tab。
 - 官方 `dshmarket` 当前由 Desktop 作为唯一市场 provider 默认选择，另有严格的 provider 身份和单市场约束。
 - 新插件必须与旧 `dshmarket` 互斥，避免两条 `dsh-market` 路由、设置 namespace 和 Loader row 冲突。
@@ -48,9 +48,9 @@
 ### 阶段 B：宿主 tab 适配
 
 - [x] 在 Desktop 的 ui-plugin-manager 补丁中声明 `plugins.tab` list slot。
-- [x] 在「官方业务 / 知识库」旁增加「三方插件市场」tab。
+- [x] 在「官方业务 / 官方工具 / 知识库」旁增加「三方插件市场」tab。
 - [x] 仅在 `dsh-market-plus` 注册后渲染其内容；插件缺失时保持宿主页面可用，不空白、不崩溃。
-- [ ] 默认隐藏 `dsh-market-plus` 的设置页入口和左侧入口，防止再次出现并排菜单。
+- [x] 默认隐藏 `dsh-market-plus` 的设置页入口和左侧入口，防止再次出现并排菜单；启动时收敛 `.dsh-market/state.json`。
 - [x] 增加 patch 级测试或静态断言，防止后续上游同步丢失 slot。
 
 ### 阶段 C：构建与质量门禁
@@ -59,7 +59,8 @@
 - [x] 验证 client bundle 的 `window.__ModuleLoader__.load({ id: "dsh-market-plus" ... })`。
 - [x] 生成发布 ZIP，校验根 `package.json`、版本、161 个普通文件、无目录 entry、无 symlink，SHA-256 为 `ef69286382925b20ad7c669bee43a99e3dbb50d159181668c00bcf54bbfba3e3`。
 - [x] 在干净 Profile 中安装发布 ZIP 并执行 Host Loader smoke，Loader state=2。
-- [ ] 在真实 Desktop 页面验证 tab 位置、市场内容、安装/更新入口和关闭/重启行为（待 Desktop 默认依赖接入后执行）。
+- [x] 在真实 Desktop 页面验证 tab 位置和市场内容：2026-11-30 当前运行态显示「官方业务 / 官方工具 / 知识库 / 三方插件市场」，市场 v0.1.1 可打开。
+- [ ] 验收 Photoshot 安装入口、安装/更新动作和关闭/重启后的持久化行为（待发布后进行）。
 
 ### 阶段 D：市场发布
 
@@ -71,18 +72,18 @@
 
 ### 阶段 E：windchat-buddy 默认依赖与本地验收
 
-- [ ] 替换 Desktop 唯一市场 provider 身份为 `dsh-market-plus`。
-- [ ] 移除/迁移旧 `dshmarket` 的默认 profile bundle 和依赖声明。
+- [x] Desktop 源码将唯一市场 provider 身份改为 `dsh-market-plus`。
+- [ ] 清理真实 Profile 中残留的 `dshmarket` 目录和 pnpm lock importer，并验证迁移后的依赖树。
 - [ ] 保证新 Profile 首次启动即装载 `dsh-market-plus`。
 - [ ] 完成 `typecheck`、目标测试、Desktop build/package 与本地启动。
-- [ ] 验收「插件」页三个 tab 的顺序和布局；「三方插件市场」位于「知识库」右侧。
+- [ ] 验收「插件」页四个 tab 的顺序和布局；「官方工具」独立于「官方业务」，「三方插件市场」位于「知识库」右侧。
 - [ ] 验收原厂市场内容、搜索、已安装列表、设置、更新提示和无控制台致命错误。
 - [ ] 记录安装前后的 Profile、版本和截图。
 
 ## 5. 验收标准
 
 1. 左侧不再默认出现「插件市场」入口。
-2. 「插件」页存在「官方业务」「知识库」「三方插件市场」三个 tab；最后一项在知识库右侧。
+2. 「插件」页存在「官方业务」「官方工具」「知识库」「三方插件市场」四个 tab；「官方工具」独立分类，最后一项在知识库右侧。
 3. 点击「三方插件市场」后显示原厂 `dsh-market` 面板，数据和安装能力保持可用。
 4. App 启动不因 Host apply、Client bundle 或 slot 注册失败而崩溃。
 5. 干净 Profile、首次启动、重启后均保持 tab 可见。
@@ -124,3 +125,30 @@
 - `dsh-market-plus` 的已安装列表和更新检查排除有风 Buddy 自有插件。
 - 排除依据：包声明 `dsh.wind` 元数据，或属于内置依赖 `dsh-plugin-im`、`dsh-plugin-cron`、`dsh-market-plus` 自身。
 - 市场自身仍保留在底层 installed 数据中用于自识别；对外更新检查不把自身或其他官方插件列为第三方更新。
+
+## 10. 追加调整：官方工具插件与 Photoshot（2026-11-30）
+
+### 已完成
+
+- `dsh-plugin-photoshot` 的产品类型改为官方工具：`dsh.wind.pluginType=tool`、`pluginLabel=Photoshot 图片编辑`，版本提升到 `0.1.1`。
+- 官方工具插件与业务插件共用 Host / Client、bundle patch、ZIP、审批和发布流程，但不创建业务项目、不声明项目 rail、不占用 `conversation.view`。
+- `aigc-wind-chat` 后端、管理端和插件广场支持 `business` / `tool` / `knowledge` 三类插件；工具插件只能由管理员创建或迁移，发布后其他类型切换仍冻结。
+- `aigc-wind-chat` 的两个管理 Skill 已区分三类插件：`buddy-plugin-manager` 负责管理员全量操作，`buddy-my-plugin-manager` 负责当前用户的业务、工具和知识库插件操作。
+- `dsh-plugin-huace-programming` 的 `buddy-my-plugin-manager` 与 `wind-buddy-plugin-development` Skill 已同步官方工具研发、打包和发布规则。
+- 本地 `~/.agents/skills/buddy-plugin-manager` 与 `~/.agents/skills/wind-buddy-plugin-development` 已同步；本地没有独立的 `buddy-my-plugin-manager`，该职责由编程研发插件内置 Skill 承担。
+- 当前真实 Desktop 运行态已验证：插件页出现四个分类；「官方工具」下存在「三方插件市场」，状态为「官方工具已启用」；市场页显示 `dsh-market-plus` v0.1.1。
+
+### 待完成
+
+- 部署 `aigc-wind-chat` 后端和前端后，将线上 `photoshot`、`market-plus` 的 `plugin_kind` 迁移为 `tool`。
+- 通过插件市场发布 `dsh-plugin-photoshot@0.1.1` 与 `dsh-plugin-huace-programming@0.7.2`，不能只上传 OSS。
+- 打包并发布 `dsh-market-plus@0.1.2`；源码已声明 `tool`，但当前内置依赖仍指向 `0.1.1`。
+- 将 `windchat-buddy` 的内置依赖切换到 `dsh-market-plus@0.1.2`，清理 Profile 旧 `dshmarket` 残留，再执行本地 `bash dev.sh --install` 验收。
+
+### 验证证据
+
+- Desktop 目标测试：`91 passed`（profile、plugin updates、官方工具分类、dsh-market-plus 兼容）。
+- `dsh-plugin-photoshot`：`7 passed`，bundle wiring、Client Loader、clean-profile Loader state=2 通过。
+- `dsh-plugin-huace-programming`：`29 passed`，bundle wiring 和 Client Loader 通过。
+- `aigc-wind-chat`：后端 `28 passed`，前端 `170 passed`。
+- 五个仓库 `git diff --check` 通过。

@@ -42,3 +42,36 @@
 
 - 实测当前 `~/.windchat/profiles/desktop`：`discoverInstalledWindPlugins` 已返回 `dsh-market-plus@0.1.1`，`pluginKind=tool`、`enabled=true`，不再被当成未安装的在线行。
 - 实测 `readThirdPartyInstalled` 对该 Profile 仅保留 `dsh-market-plus` 与社区插件 `@michengai/dsh-skills-manager`；官方业务、知识库、IM、Cron、工具插件均被排除。
+
+## 2026-11-30 官方工具分类、Photoshot 与运行态复验
+
+### 代码与文档
+
+- `dsh-plugin-photoshot@0.1.1` 从 `business` 改为 `tool`，增加 `pluginLabel=Photoshot 图片编辑`，并更新结构测试、Bundle wiring、README 和 GUIDE。
+- `dsh-plugin-huace-programming@0.7.2` 的 `buddy-my-plugin-manager` 与 `wind-buddy-plugin-development` 已覆盖业务、官方工具和知识库三类插件。
+- `aigc-wind-chat` 的插件目录、管理端、公开插件广场、使用统计和插件研发 Wiki 已支持独立 `tool` 分类。
+- `aigc-wind-chat/resources/plugin-manager` 下的两个管理 Skill 已区分三类插件；本地 `buddy-plugin-manager` 与 `wind-buddy-plugin-development` 同步更新。
+- `dsh-market-plus` 源码版本为 `0.1.2`，已声明 `dsh.wind.pluginType=tool` 和 `pluginLabel=三方插件市场`。
+
+### 验证
+
+- Desktop profile、plugin updates、官方工具分类和 dsh-market-plus 兼容测试：4 个文件、91 passed。
+- `dsh-plugin-photoshot`：`corepack yarn check` 通过；4 个测试文件、7 passed；bundle wiring、Client Loader 和 clean-profile Loader state=2 通过；验证 ZIP 26 个文件。
+- `dsh-plugin-huace-programming`：`corepack yarn check` 通过；6 个测试文件、29 passed；bundle wiring（skills=4、tabs=4）和 Client Loader 通过。
+- `aigc-wind-chat`：后端插件/统计测试 28 passed；前端 170 passed。
+- 五个仓库 `git diff --check` 通过。
+- 当前运行中的有风 Buddy 2.0.81 只读验收：插件页显示「官方业务 13 / 官方工具 1 / 知识库 4 / 三方插件市场」；「官方工具」中显示「三方插件市场」和「官方工具已启用」；市场页显示 `dsh-market-plus` v0.1.1。
+
+### 生产市场只读核对
+
+- `GET /api/me`：`is_superuser=true`。
+- `GET /api/admin/plugins` 与公开目录一致：`market-plus` 当前 `latest_version=0.1.1`、`plugin_kind=business`，ZIP SHA-256 为 `457cd9f82c0c8d3301aafb42e12ae7ab8cb699b6b23b815035516bd95b23bc59`。
+- `photoshot` 当前 `latest_version=0.1.0`、`plugin_kind=business`，ZIP SHA-256 为 `9b7ba1e8e57210c114c306377109ded2d1fc7dab462362e04dd4c9363b5d5a44`。
+- 结论：线上仍运行旧版后端/旧类型；必须先部署支持 `tool` 的 aigc-wind-chat，再迁移两个插件的类型并发布新版本。
+
+### 仍待执行
+
+- 真实 Profile 仍残留 `node_modules/dshmarket` 目录和 `pnpm-lock.yaml` importer；运行日志仍可能出现上游 `dsh-market` namespace，需要在新本地安装后清理并复验。
+- `windchat-buddy` 内置依赖仍指向 `dsh-market-plus@0.1.1`，源码市场 `0.1.2` 尚未打包发布。
+- `photoshot`、`programming`、`dsh-market-plus` 的变更尚未提交/推送，插件版本尚未发布，线上 `plugin_kind` 尚未迁移为 `tool`。
+- 按用户要求暂停打包、发布和 `bash dev.sh --install`，等待本地验收。
