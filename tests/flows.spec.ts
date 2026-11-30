@@ -7562,6 +7562,77 @@ describe('duplicate alias guard (#27)', () => {
 })
 
 describe('market self-update', () => {
+  it('checks dsh-market-plus against the official marketplace descriptor', async () => {
+    await bed.dispatch('POST', '/dsh-market/channel', { channel: 'stable' })
+    const manifestPath = join(fake.profileDir, 'package.json')
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+      dependencies?: Record<string, string>
+      dsh?: { profile?: { bundles?: string[] } }
+    }
+    manifest.dependencies = { ...(manifest.dependencies ?? {}), 'dsh-market-plus': '0.1.3' }
+    manifest.dsh = {
+      ...manifest.dsh,
+      profile: {
+        ...manifest.dsh?.profile,
+        bundles: [...(manifest.dsh?.profile?.bundles ?? []), 'dsh-market-plus'],
+      },
+    }
+    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
+    const marketDir = join(fake.profileDir, 'node_modules', 'dsh-market-plus')
+    mkdirSync(marketDir, { recursive: true })
+    writeFileSync(join(marketDir, 'package.json'), JSON.stringify({
+      name: 'dsh-market-plus',
+      version: '0.1.3',
+      main: 'lib/index.js',
+      dsh: { bundle: { patch: './cordis.patch.yml' } },
+    }))
+    mkdirSync(join(marketDir, 'lib'), { recursive: true })
+    writeFileSync(join(marketDir, 'lib', 'index.js'), 'export default {}\n')
+    writeFileSync(join(marketDir, 'cordis.patch.yml'), '- insert:\n    - id: dsh-market-plus\n      name: dsh-market-plus\n')
+
+    const officialBase = 'https://aigc-oss.huacemedia.com/upload/wind-chat/plugins/dsh-market-plus'
+    const officialManifest = {
+      schemaVersion: 1,
+      id: 'market-plus',
+      packageName: 'dsh-market-plus',
+      version: '0.1.4',
+      archiveUrl: `${officialBase}/0.1.4.zip`,
+      checksumSha256: 'b'.repeat(64),
+      publishedAt: '2026-12-01T00:00:00.000Z',
+    }
+    vi.stubGlobal('fetch', vi.fn(async (input: unknown) => {
+      if (String(input) === `${officialBase}/manifest.json`) {
+        return new Response(JSON.stringify(officialManifest), { status: 200 })
+      }
+      return new Response('unexpected request', { status: 404 })
+    }))
+    fake.tarballs[`${officialBase}/0.1.4.tgz`] = {
+      name: 'dsh-market-plus',
+      manifest: { name: 'dsh-market-plus', version: '0.1.4', main: 'lib/index.js', dsh: { bundle: { patch: './cordis.patch.yml' } } },
+      artifacts: ['lib/index.js', 'cordis.patch.yml'],
+      artifactContents: {
+        'lib/index.js': 'export default {}\n',
+        'cordis.patch.yml': '- insert:\n    - id: dsh-market-plus\n      name: dsh-market-plus\n',
+      },
+    }
+
+    const updates = await bed.dispatch('GET', '/dsh-market/updates?force=1')
+    expect(updates.json.updates['dsh-market-plus']).toMatchObject({
+      kind: 'official',
+      current: '0.1.3',
+      latest: '0.1.4',
+      updateAvailable: true,
+    })
+    const updated = await bed.dispatch('POST', '/dsh-market/update', {
+      name: 'dsh-market-plus',
+      eligibleVersion: '0.1.4',
+    })
+    expect(updated.status, String(updated.json.error ?? '')).toBe(200)
+    expect(installedSpec('dsh-market-plus')).toBe(`${officialBase}/0.1.4.tgz`)
+    expect(JSON.parse(readFileSync(join(fake.profileDir, 'node_modules', 'dsh-market-plus', 'package.json'), 'utf8')))
+      .toMatchObject({ name: 'dsh-market-plus', version: '0.1.4' })
+  })
+
   it('switches a locally packaged market to its newer online release', async () => {
     await bed.dispatch('POST', '/dsh-market/channel', { channel: 'stable' })
     fake.npm['dshmarket'] = {

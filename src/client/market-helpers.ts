@@ -174,7 +174,7 @@ export function localPathOf(spec: string): string | null {
  * own install (#497) and is never one, even though its spec is a link:.
  */
 export function isLocalDev(spec: string, status: UpdateStatus | undefined): boolean {
-  if (status?.kind === 'generation' || isGenerationSpec(spec)) return false
+  if (status?.kind === 'generation' || status?.kind === 'official' || isGenerationSpec(spec)) return false
   return /^(?:link|file):/i.test(spec) || status?.kind === 'linked'
 }
 

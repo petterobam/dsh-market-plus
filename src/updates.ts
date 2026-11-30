@@ -19,10 +19,11 @@ import { activeRegion, githubRoutesFor, rememberGithubRoute, throughProxy, type 
 import type { GitToNpmMigration, NpmRenameMigration } from './source-migration.ts'
 import { isNumericReleaseAgeWindow, readMinimumReleaseAgeMs } from './install.ts'
 import { isStableReleaseVersion, selectMatureUpdate, versionMaturity, type MatureUpdateSelection, type NpmPackument } from './release-candidates.ts'
-import { hasDshManifest, profileDir, readGitResolutionCommit, readInstalledVersion, readLockCommits, readProfileBundles, readThirdPartyInstalled } from './profile.ts'
+import { hasDshManifest, profileDir, readGitResolutionCommit, readInstalled, readInstalledVersion, readLockCommits, readProfileBundles, readThirdPartyInstalled, selfMarketPackage } from './profile.ts'
 import { userPatchPackageReferences } from './patch.ts'
 import { activeReleaseBlockers, headlineBlocker } from './release-blockers.ts'
 import { catalogRepoKey, gitCommitOfTarget, gitRefOfTarget, gitUploadPackUrl, hasSemverSelector, hostedRepoKey, githubCommitOfTarget, githubRefOfTarget, isGenerationLink, isGitHostedSpec, lookupRepoFromUrl, parseGitHubRemote, repoOfTarget } from './sources.ts'
+import { OFFICIAL_MARKET_PACKAGE, readOfficialMarketRelease } from './official-release.ts'
 
 export interface UpdateStatus {
   /**
@@ -32,7 +33,7 @@ export interface UpdateStatus {
    * `latest` is null when the installed build is current or nothing newer
    * can be confirmed.
    */
-  kind: 'github' | 'npm' | 'linked' | 'generation'
+  kind: 'github' | 'npm' | 'linked' | 'generation' | 'official'
   version: string | null
   current: string | null
   latest: string | null
@@ -879,6 +880,36 @@ function profilePolicyFingerprint(dir: string): string {
   return hash.digest('hex')
 }
 
+/**
+ * Compare the installed market with the official Buddy release descriptor.
+ *
+ * This row deliberately does not consult npm: the Buddy marketplace owns the
+ * package's version, install artifact and checksum. A failed descriptor read
+ * is an unavailable check, not a claim that the installed market is current.
+ */
+export async function officialMarketUpdateStatus(installed: string | null): Promise<UpdateStatus> {
+  try {
+    const release = await readOfficialMarketRelease()
+    return {
+      kind: 'official',
+      version: installed,
+      current: installed,
+      latest: release.version,
+      updateAvailable: isUpgrade(installed, release.version),
+    }
+  } catch {
+    return {
+      kind: 'official',
+      version: installed,
+      current: installed,
+      latest: null,
+      updateAvailable: false,
+      checkFailed: true,
+      checkError: 'unavailable',
+    }
+  }
+}
+
 /** Check each plugin independently so a failed lookup leaves the other results usable. */
 export async function checkUpdates(
   profile: string,
@@ -1128,6 +1159,16 @@ export async function checkUpdates(
       }
     }
   }))
+  // dsh-market-plus is published through the Buddy marketplace, not npm.
+  // Its own row must compare against the marketplace manifest; npm's stale
+  // 0.1.1 tag is not the product's release authority.
+  const installedForSelf = readInstalled(profile, activeProfileDir)
+  if (selfMarketPackage(installedForSelf) === OFFICIAL_MARKET_PACKAGE
+    && !installedForSelf[OFFICIAL_MARKET_PACKAGE]?.toLowerCase().startsWith('link:')) {
+    result[OFFICIAL_MARKET_PACKAGE] = await officialMarketUpdateStatus(
+      readInstalledVersion(profile, OFFICIAL_MARKET_PACKAGE, activeProfileDir),
+    )
+  }
   // A plain dependency can have a newer release; it is just not an update the
   // market can apply (#793). Judged once, after every branch above has said
   // what it found, so no source kind (npm, github, git host) can slip past.

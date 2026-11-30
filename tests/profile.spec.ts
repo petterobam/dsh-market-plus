@@ -139,6 +139,23 @@ describe('readThirdPartyInstalled', () => {
       'dsh-market': '1.82.0',
     })
   })
+
+  it('detects a legacy upstream market declared only by the profile bundle list', () => {
+    const dir = writeProfile({
+      dependencies: { 'dsh-market-plus': '0.1.3' },
+      dsh: { profile: { bundles: ['dsh-market-plus', 'dshmarket', 'dsh-market'] } },
+    })
+    for (const [name, version] of [['dshmarket', '1.85.1'], ['dsh-market', '1.84.0']] as const) {
+      const packageDir = join(dir, 'node_modules', name)
+      mkdirSync(packageDir, { recursive: true })
+      writeFileSync(join(packageDir, 'package.json'), JSON.stringify({ name, version, dsh: {} }))
+    }
+
+    expect(readThirdPartyInstalled('web', undefined, { includeSelf: false })).toEqual({
+      dshmarket: '1.85.1',
+      'dsh-market': '1.84.0',
+    })
+  })
 })
 
 describe('dropFromManifest (half-uninstall reconcile)', () => {

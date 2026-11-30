@@ -9667,7 +9667,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 		* own install (#497) and is never one, even though its spec is a link:.
 		*/
 		function isLocalDev(spec, status) {
-			if (status?.kind === "generation" || isGenerationSpec(spec)) return false;
+			if (status?.kind === "generation" || status?.kind === "official" || isGenerationSpec(spec)) return false;
 			return /^(?:link|file):/i.test(spec) || status?.kind === "linked";
 		}
 		/**
@@ -18406,7 +18406,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 		}
 		//#endregion
 		//#region src/client/client-version.ts
-		const CLIENT_VERSION = "0.1.3";
+		const CLIENT_VERSION = "0.1.4";
 		/** Numeric x.y.z comparison; prerelease tags are ignored. null if either is not a version. */
 		function compareMarketVersions(a, b) {
 			const parse = (v) => {
@@ -19166,7 +19166,7 @@ window.__ModuleLoader__.load({ id: "dsh-market-plus", factory: (require) => {
 								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
 									className: Market_module_css_default.grow,
 									children: [
-										t("staleBanner").replace("{0}", "0.1.3").replace("{1}", version ?? ""),
+										t("staleBanner").replace("{0}", "0.1.4").replace("{1}", version ?? ""),
 										" ",
 										hostCaps.selfReload || restartEnabled && restartReachable && debuggerLatch === null ? null : t(hostCaps.desktop ? "staleDesktopHint" : "staleManualHint"),
 										reloadingSelf === "failed" && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [" ", reloadError !== "" ? reloadError : t(hostCaps.desktop ? "staleDesktopHint" : "staleManualHint")] })

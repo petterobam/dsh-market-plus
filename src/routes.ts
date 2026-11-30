@@ -78,6 +78,7 @@ import { isCommitId } from './release-history.ts'
 import { activeReleaseBlockers, headlineBlocker, releaseBlockedMessage } from './release-blockers.ts'
 import { applyProfileBlockers, checkUpdates, isUpdatablePlugin, compareVersions, fetchNpmLatest, fetchRegistryLatest, invalidateUpdates, readVersionMaturity, resolveDesktopMatureUpdate, resolveGitRemoteHead, isUpgrade, latestPublishedRecently, setUpdateRegistry, versionOnChannel } from './updates.ts'
 import { isExactReleaseVersion, isStableReleaseVersion } from './release-candidates.ts'
+import { OFFICIAL_MARKET_PACKAGE, readOfficialMarketRelease, type OfficialMarketRelease } from './official-release.ts'
 import { createUpdateNotificationMonitor } from './update-notifications.ts'
 import { DEFAULT_UPDATE_CHECK_INTERVAL_HOURS, isUpdateCheckIntervalHours } from './update-notification-settings.ts'
 import { createThemeManager, type LoaderEntry } from './themes.ts'
@@ -6571,6 +6572,44 @@ export function mountMarketRoutes(
               sendJson(response, 400, { error: '市场的本地开发链接不会被线上版本替换。 / The market\'s local development link is never replaced by an online release.' })
               return
             }
+            let officialSelfTarget: OfficialMarketRelease | null = null
+            if (name === OFFICIAL_MARKET_PACKAGE && isSelfName(name) && !restore
+              && !spec.toLowerCase().startsWith('link:')) {
+              // The Buddy marketplace is the release authority for this
+              // package. In particular, npm still advertises 0.1.1 while the
+              // marketplace has published 0.1.3, so an npm-based self update
+              // would either say “current” incorrectly or install the wrong
+              // release.
+              let official: OfficialMarketRelease
+              try {
+                official = await readOfficialMarketRelease()
+              } catch (error) {
+                sendJson(response, 409, {
+                  error: `暂时无法读取三方插件市场的官方发布信息，插件没有改动。请检查网络后重试。（${error instanceof Error ? error.message : String(error)}） / The official marketplace release could not be read, so nothing was changed. Check the network and try again.`,
+                })
+                return
+              }
+              const installedVersion = readInstalledVersion(config.profile, name, activeProfileDir)
+              if (body.eligibleVersion !== undefined && body.eligibleVersion !== official.version) {
+                invalidateUpdates()
+                sendJson(response, 409, {
+                  staleTarget: true,
+                  error: `官方最新版本已经变化（原目标 ${body.eligibleVersion}；当前是 ${official.version}）。请刷新后重新选择。 / The official release changed (was ${body.eligibleVersion}, now ${official.version}). Refresh and choose again.`,
+                })
+                return
+              }
+              if (installedVersion !== null && !isUpgrade(installedVersion, official.version)) {
+                invalidateUpdates()
+                if (installedVersion === official.version) {
+                  sendJson(response, 200, { ok: true, skipped: 'current', name, version: installedVersion })
+                } else {
+                  sendJson(response, 400, { error: '官方最新版本比当前安装版本更旧，已停止更新。 / The official release is older than the installed version; nothing was changed.' })
+                }
+                return
+              }
+              officialSelfTarget = official
+              spec = official.tarballUrl
+            }
             const originalLink = restore && spec.toLowerCase().startsWith('link:') ? spec : null
             if (isLocalSpec(spec)) {
               if (!restore) {
@@ -6660,9 +6699,9 @@ export function mountMarketRoutes(
             // reported — a colliding npm package replaced the private install.
             const { gitSpec, genericGitTarget } = gitUpdateTargets(spec)
             const isGit = gitSpec !== null || genericGitTarget !== null
-            const isReleaseTarball = !restore && isGitHubReleaseTarballSpec(spec)
+            const isReleaseTarball = officialSelfTarget !== null || (!restore && isGitHubReleaseTarballSpec(spec))
             let releaseUpdate: Awaited<ReturnType<typeof publishedReleaseUpdate>> = null
-            if (isReleaseTarball) {
+            if (isReleaseTarball && officialSelfTarget === null) {
               const source = (await updateCheckInputs()).releaseSources.get(name)
               if (source !== undefined) {
                 const installedVersion = readInstalledVersion(config.profile, name, activeProfileDir)
@@ -6687,7 +6726,7 @@ export function mountMarketRoutes(
               && !/[:/\\]/.test(spec)
             // Curated floating archives remain archives. Other non-Git
             // sources retain the existing repo-bound npm migration checks.
-            const usesNpmUpdateTarget = !restore && !isGit && releaseUpdate === null
+            const usesNpmUpdateTarget = officialSelfTarget === null && !restore && !isGit && releaseUpdate === null
             // #768: an archive URL carries no registry identity, so
             // name@<tag> would not update this install — it would replace it
             // with whatever package shares its name. Only proceed when a
@@ -6711,7 +6750,7 @@ export function mountMarketRoutes(
             // The market follows its channel; everything else is `latest`.
             const selfChannel = isSelfName(name) ? activeChannel() : null
             const tag = selfChannel === null ? 'latest' : DIST_TAG[selfChannel]
-            let expectedNpmVersion: string | null = releaseUpdate?.version ?? null
+            let expectedNpmVersion: string | null = officialSelfTarget?.version ?? releaseUpdate?.version ?? null
             /** The target could not be pinned because registry lookups failed (#1047). */
             let versionUnverified = false
             let enforceMatureReleaseAge = false
@@ -6978,6 +7017,7 @@ export function mountMarketRoutes(
             // nothing where one does not.
             let target = restore
               ? (NPM_NAME_RE.test(spec) ? `${spec}@${tag}` : await acceleratedTarget(spec, region))
+              : officialSelfTarget !== null ? officialSelfTarget.tarballUrl
               : releaseUpdate !== null ? releaseUpdate.target
               : usesNpmUpdateTarget
                 ? (expectedNpmVersion !== null ? `${name}@${expectedNpmVersion}` : `${name}@${tag}`)
@@ -6993,7 +7033,7 @@ export function mountMarketRoutes(
             // URL's own pin or the commit pnpm recorded for the remote, the
             // same two reads the update check already trusts for it.
             const genericGit = isGit && repoKey === null
-            const sourceKind = repoKey !== null ? 'GitHub' : 'git'
+            const sourceKind = officialSelfTarget !== null ? 'official' : repoKey !== null ? 'GitHub' : 'git'
             // dsh-cli's deliberately narrow target grammar rejects the `&`
             // required to combine an exact commit and a monorepo path. Do not
             // weaken that command boundary or offer a rollback action that

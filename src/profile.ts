@@ -79,7 +79,38 @@ export const WIND_BUDDY_MANAGED_PACKAGES = new Set([
 ])
 
 /** The upstream market remains independently installable and removable. */
-const UPSTREAM_MARKET_PACKAGES = new Set(['dshmarket', 'dsh-market'])
+export const UPSTREAM_MARKET_PACKAGES: ReadonlySet<string> = new Set(['dshmarket', 'dsh-market'])
+
+/**
+ * Detect upstream dsh-market even when a legacy profile declares it only in
+ * `dsh.profile.bundles` and not in `dependencies`.
+ *
+ * The Desktop used to place the upstream market in that position itself. Once
+ * it stopped shipping the plugin, a profile could still carry a loadable copy
+ * without a dependency row; ignoring it hid a real, running market from the
+ * replacement market's installed/update views.
+ */
+export function detectUpstreamMarketPackages(
+  profile: string,
+  explicitDir?: string,
+): Record<string, string> {
+  const detected: Record<string, string> = {}
+  const dependencies = readInstalled(profile, explicitDir)
+  for (const name of UPSTREAM_MARKET_PACKAGES) {
+    const spec = dependencies[name]
+    if (spec !== undefined) detected[name] = spec
+  }
+  const bundles = readProfileBundles(profileDir(profile, explicitDir))
+  for (const name of bundles) {
+    if (!UPSTREAM_MARKET_PACKAGES.has(name) || detected[name] !== undefined) continue
+    const manifest = readInstalledManifest(profile, name, explicitDir)
+    const version = manifest !== null && typeof manifest === 'object' && !Array.isArray(manifest)
+      ? (manifest as { version?: unknown }).version
+      : undefined
+    detected[name] = typeof version === 'string' && version !== '' ? version : '*'
+  }
+  return detected
+}
 
 /** The package actually acting as the running market in this profile. */
 export function selfMarketPackage(installed: Readonly<Record<string, string>>): string | null {
@@ -103,7 +134,7 @@ export function readThirdPartyInstalled(
   explicitDir?: string,
   options: { readonly includeSelf?: boolean } = {},
 ): Record<string, string> {
-  const installed = readInstalled(profile, explicitDir)
+  const installed = { ...readInstalled(profile, explicitDir), ...detectUpstreamMarketPackages(profile, explicitDir) }
   const visible: Record<string, string> = {}
   for (const [name, spec] of Object.entries(installed)) {
     if (name === 'dsh-market-plus') {

@@ -19,7 +19,7 @@
 
 ## 更新与卸载
 
-- 在市场的「已安装」页检查更新。
+- 在市场的「已安装」页检查更新；`dsh-market-plus` 自身的版本以有风 Buddy 官方 OSS 发布清单为准。
 - 需要卸载时，优先使用有风 Buddy 的插件管理页面或市场提供的卸载入口。
 - 上游 `dsh-market` / `dshmarket` 是独立插件：安装后会在「已安装」列表中出现，可直接由 `dsh-market-plus` 卸载，不会与 `dsh-market-plus` 混为同一个 ID。
 - 更新失败时保留原版本，不要重复点击安装；先查看市场诊断信息。
@@ -42,4 +42,4 @@
 
 ### 能否同时安装官方 `dshmarket`
 
-可以安装，但同一时间只运行 `dsh-market-plus`。Desktop 会保留上游插件的依赖与安装状态，方便 `dsh-market-plus` 在「已安装」中展示和卸载它，但不会把两套相同路由同时装载。两者是不同插件：`dsh-market-plus` 的插件 ID 是 `market-plus`，上游 `dsh-market` / `dshmarket` 保持自己的包名和入口。
+可以安装，但同一时间只运行 `dsh-market-plus`。Desktop 不再内置上游插件；如果用户自行安装，`dsh-market-plus` 会探测到它并在「已安装」中展示，方便直接卸载，同时不会把两套相同路由同时装载。两者是不同插件：`dsh-market-plus` 的插件 ID 是 `market-plus`，上游 `dsh-market` / `dshmarket` 保持自己的包名和入口。

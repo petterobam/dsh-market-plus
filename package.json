@@ -1,7 +1,7 @@
 {
   "name": "dsh-market-plus",
   "description": "有风 Buddy 三方插件市场 — 基于 dsh-market 的可视化插件市场，支持浏览、搜索和一键安装社区插件。",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "icon": "assets/logo.svg",
   "type": "module",
   "main": "lib/index.js",
